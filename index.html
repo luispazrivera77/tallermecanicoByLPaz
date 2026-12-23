@@ -544,7 +544,7 @@
       .header-actions {
         width: 100%;
         display: grid;
-        grid-template-columns: auto repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 6px;
       }
       .header-actions .btn {
@@ -693,6 +693,7 @@
     <div class="header-actions">
       <button type="button" class="btn btn-sm btn-primary" id="btnToggleSearch" aria-expanded="false" aria-controls="searchDrawer" title="Buscar en todo el taller">🔍</button>
       <button type="button" class="btn btn-sm" id="btnToggleTheme">☀️ Modo Claro</button>
+      <button type="button" class="btn btn-sm btn-warn" id="btnRestoreSeed" title="Cargar datos base desde respaldo_taller_importado.json">↻ Datos Base</button>
       <button type="button" class="btn btn-sm" id="btnExportJson">⬇ Exportar JSON</button>
       <label class="btn btn-sm" style="margin:0;">
         ⬆ Importar JSON
@@ -1179,6 +1180,7 @@
 
   <script>
     const STORAGE_KEY = 'mi_taller_mecanico_v1';
+    const SEED_URL = './respaldo_taller_importado.json';
 
     const CATALOGO_CHILE = {
       'Chevrolet': ['Colorado', 'Sail', 'Groove', 'Tracker', 'Silverado', 'Onix', 'Captiva'],
@@ -1387,6 +1389,44 @@
       }
     }
 
+    async function fetchSeedData() {
+      const resp = await fetch(SEED_URL, { cache: 'no-store' });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const parsed = await resp.json();
+      return normalizeData(parsed);
+    }
+
+    async function initSeedIfNeeded() {
+      if (localStorage.getItem(STORAGE_KEY) !== null) return;
+      try {
+        db = await fetchSeedData();
+        saveData();
+        applyTheme(db.theme || 'dark');
+        renderAll();
+        showToast('Datos base cargados desde respaldo_taller_importado.json');
+      } catch (err) {
+        console.warn('No se pudo cargar respaldo_taller_importado.json:', err);
+        showToast('No se encontró respaldo_taller_importado.json; usando datos iniciales', 'warn');
+      }
+    }
+
+    async function restoreSeedFromFile() {
+      if (!confirm('Esto reemplazará los datos actuales del navegador por respaldo_taller_importado.json. ¿Continuar?')) {
+        return;
+      }
+      try {
+        db = await fetchSeedData();
+        resetCatalogoForm();
+        saveData();
+        applyTheme(db.theme || 'dark');
+        renderAll();
+        showToast('Datos base restaurados desde respaldo_taller_importado.json');
+      } catch (err) {
+        console.warn('Error restaurando semilla:', err);
+        alert('No se pudo cargar respaldo_taller_importado.json. Verifica que esté en la misma carpeta del index.html.');
+      }
+    }
+
     function showToast(msg = 'Guardado correctamente', type = 'ok') {
       const t = document.getElementById('toast');
       t.textContent = msg;
@@ -1457,6 +1497,8 @@
     document.getElementById('btnToggleTheme').addEventListener('click', () => {
       applyTheme(db.theme === 'dark' ? 'light' : 'dark');
     });
+
+    document.getElementById('btnRestoreSeed').addEventListener('click', restoreSeedFromFile);
 
     // Tabs
     document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -2472,6 +2514,7 @@
     applyTheme(db.theme || 'dark');
     renderAll();
     resetMantForm();
+    initSeedIfNeeded();
   </script>
 </body>
 </html>
