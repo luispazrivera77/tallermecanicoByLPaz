@@ -160,6 +160,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      flex-wrap: wrap;
       border-bottom: 1px solid var(--border);
       padding-bottom: 8px;
     }
@@ -179,16 +180,12 @@
     }
     .kpi-label { font-size: 0.8rem; color: var(--text-muted); }
     .kpi-value { font-size: 1.55rem; font-weight: 700; margin-top: 4px; }
+    .kpi-sub { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
 
     .grid-2 {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
       gap: 12px;
-    }
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 10px;
     }
     .grid-4 {
       display: grid;
@@ -240,6 +237,7 @@
     .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
     .btn-primary:hover { background: var(--accent-hover); }
     .btn-ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+    .btn-warn { background: var(--warn); border-color: var(--warn); color: #111827; }
     .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
     .btn-sm { padding: 5px 9px; font-size: 0.78rem; }
 
@@ -314,6 +312,7 @@
     .badge-ok { background: rgba(34,197,94,0.18); color: var(--ok); }
     .badge-warn { background: rgba(245,158,11,0.2); color: var(--warn); }
     .badge-danger { background: rgba(239,68,68,0.2); color: var(--danger); }
+    .badge-info { background: rgba(59,130,246,0.2); color: var(--accent); }
 
     .totals-box {
       max-width: 380px;
@@ -338,6 +337,35 @@
       font-size: 1.15rem;
       font-weight: 800;
       color: var(--accent);
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .filter-bar input {
+      flex: 1 1 240px;
+      max-width: 360px;
+    }
+    .filter-bar select {
+      width: auto;
+      min-width: 170px;
+    }
+
+    .search-result-card {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      background: var(--bg-elev);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
 
     /* Toast */
@@ -415,6 +443,8 @@
       border: 1px solid #cbd5e1;
       border-radius: 6px;
       padding: 8px 10px;
+      page-break-inside: avoid;
+      break-inside: avoid;
     }
     .chips {
       display: flex;
@@ -457,6 +487,10 @@
       .print-sheet {
         border: none !important;
         padding: 0 !important;
+      }
+      tr, .print-header {
+        page-break-inside: avoid;
+        break-inside: avoid;
       }
     }
   </style>
@@ -503,10 +537,12 @@
         <div class="kpi">
           <div class="kpi-label">Mantenciones Realizadas</div>
           <div class="kpi-value" id="kpiMantenciones">0</div>
+          <div class="kpi-sub" id="kpiPresupuestos">0 presupuestos pendientes</div>
         </div>
         <div class="kpi">
-          <div class="kpi-label">Total Acumulado (CLP)</div>
+          <div class="kpi-label">Total Realizado (CLP)</div>
           <div class="kpi-value" id="kpiTotal">$0</div>
+          <div class="kpi-sub" id="kpiTotalPresup">Presupuestos: $0</div>
         </div>
       </div>
 
@@ -684,6 +720,13 @@
               <select id="mantVehiculoId" required></select>
             </div>
             <div>
+              <label>Estado *</label>
+              <select id="mantEstado">
+                <option value="Realizada">Realizada</option>
+                <option value="Presupuesto">Presupuesto</option>
+              </select>
+            </div>
+            <div>
               <label>Fecha *</label>
               <input type="date" id="mantFecha" required />
             </div>
@@ -691,6 +734,9 @@
               <label>Kilometraje Ingreso *</label>
               <input type="number" id="mantKm" required min="0" placeholder="Ej. 90848" />
             </div>
+          </div>
+
+          <div class="grid-4" style="margin-top:10px;">
             <div>
               <label>Próximo Cambio (Km)</label>
               <input type="number" id="mantProximoKm" min="0" placeholder="Auto +10.000 km" />
@@ -716,7 +762,13 @@
           <div style="margin-top:16px;">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
               <label style="margin:0; font-size:0.86rem; color:var(--text);">💰 Detalle de Materiales, Piezas, Repuestos y Mano de Obra (CLP)</label>
-              <button type="button" class="btn btn-sm btn-primary" id="btnAddItem">+ Agregar Fila</button>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <select id="selectCatalogoPrecio" style="width:auto; min-width:240px; padding:6px 10px; font-size:0.82rem;">
+                  <option value="">⚡ Autocompletar desde catálogo...</option>
+                </select>
+                <button type="button" class="btn btn-sm btn-ok" id="btnAddFromCatalogo">+ Agregar Ítem Catálogo</button>
+                <button type="button" class="btn btn-sm btn-primary" id="btnAddItem">+ Agregar Fila</button>
+              </div>
             </div>
             <div class="table-wrap">
               <table>
@@ -765,11 +817,22 @@
 
       <div class="card">
         <div class="card-title"><span>📚 Historial de Mantenciones y Presupuestos</span></div>
+        <div class="filter-bar">
+          <select id="filtroEstadoHist">
+            <option value="ALL">Todos los estados</option>
+            <option value="Realizada">Solo Realizadas</option>
+            <option value="Presupuesto">Solo Presupuestos</option>
+          </select>
+          <input type="text" id="filtroTextoHist" placeholder="Filtrar por patente, cliente, folio o repuesto..." />
+          <button type="button" class="btn btn-sm" id="btnLimpiarFiltrosHist">Limpiar filtros</button>
+        </div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
+                <th>Folio</th>
                 <th>Fecha</th>
+                <th>Estado</th>
                 <th>Cliente</th>
                 <th>Vehículo / Patente</th>
                 <th>Km</th>
@@ -811,6 +874,48 @@
             <button type="submit" class="btn btn-primary">💾 Guardar Configuración</button>
           </div>
         </form>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🏷 Catálogo de Precios Frecuentes (CLP)</span>
+          <button type="button" class="btn btn-sm" id="btnResetCatalogoPrecios">Restaurar base</button>
+        </div>
+        <form id="formCatalogoPrecio" class="grid-4" style="align-items:end; margin-bottom:14px;">
+          <div>
+            <label>Categoría</label>
+            <select id="catPrecioCategoria">
+              <option>Repuesto</option>
+              <option>Material / Lubricante</option>
+              <option>Pieza / Equipo</option>
+              <option>Mano de Obra</option>
+            </select>
+          </div>
+          <div>
+            <label>Descripción *</label>
+            <input type="text" id="catPrecioDesc" required placeholder="Ej. Filtro de aceite original" />
+          </div>
+          <div>
+            <label>Precio Unitario (CLP) *</label>
+            <input type="number" id="catPrecioValor" required min="0" placeholder="Ej. 14990" />
+          </div>
+          <div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">+ Guardar en Catálogo</button>
+          </div>
+        </form>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Categoría</th>
+                <th>Descripción</th>
+                <th class="text-right">Precio Ref. (CLP)</th>
+                <th style="width:90px;">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyCatalogoPrecios"></tbody>
+          </table>
+        </div>
       </div>
     </section>
   </main>
@@ -876,6 +981,18 @@
       ]
     };
 
+    const CATALOGO_PRECIOS_BASE = [
+      { id: 'cat_1', categoria: 'Material / Lubricante', descripcion: 'Aceite motor sintético 5W-30 (bidón 4L)', precio: 42000 },
+      { id: 'cat_2', categoria: 'Material / Lubricante', descripcion: 'Refrigerante concentrado (1L)', precio: 8500 },
+      { id: 'cat_3', categoria: 'Repuesto', descripcion: 'Filtro de aceite', precio: 12000 },
+      { id: 'cat_4', categoria: 'Repuesto', descripcion: 'Filtro de aire', precio: 16000 },
+      { id: 'cat_5', categoria: 'Repuesto', descripcion: 'Filtro de petróleo / combustible', precio: 22000 },
+      { id: 'cat_6', categoria: 'Repuesto', descripcion: 'Pastillas de frenos delanteras (juego)', precio: 38000 },
+      { id: 'cat_7', categoria: 'Repuesto', descripcion: 'Plumillas limpiaparabrisas (par)', precio: 18000 },
+      { id: 'cat_8', categoria: 'Mano de Obra', descripcion: 'Mantención preventiva básica (aceite + filtros)', precio: 45000 },
+      { id: 'cat_9', categoria: 'Mano de Obra', descripcion: 'Revisión y rectificación/limpieza de frenos', precio: 35000 }
+    ];
+
     const DEFAULT_DATA = {
       config: {
         nombre: 'Mi Taller Mecánico',
@@ -884,6 +1001,7 @@
         direccion: 'La Serena, Coquimbo'
       },
       theme: 'dark',
+      catalogoPrecios: structuredClone(CATALOGO_PRECIOS_BASE),
       clientes: [
         {
           id: 'cli_ingemed',
@@ -910,6 +1028,8 @@
       mantenciones: [
         {
           id: 'mant_demo1',
+          folio: 1,
+          estado: 'Realizada',
           vehiculoId: 'veh_ptjf76',
           fecha: '2023-06-30',
           km: 90848,
@@ -932,11 +1052,34 @@
 
     let db = loadData();
 
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     function loadData() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return structuredClone(DEFAULT_DATA);
-        return { ...structuredClone(DEFAULT_DATA), ...JSON.parse(raw) };
+        const parsed = JSON.parse(raw);
+        const merged = {
+          ...structuredClone(DEFAULT_DATA),
+          ...parsed,
+          config: { ...DEFAULT_DATA.config, ...(parsed.config || {}) },
+          catalogoPrecios: Array.isArray(parsed.catalogoPrecios)
+            ? parsed.catalogoPrecios
+            : structuredClone(CATALOGO_PRECIOS_BASE)
+        };
+        merged.mantenciones = (merged.mantenciones || []).map((m, idx) => ({
+          estado: 'Realizada',
+          folio: idx + 1,
+          ...m
+        }));
+        return merged;
       } catch {
         return structuredClone(DEFAULT_DATA);
       }
@@ -957,8 +1100,17 @@
       return '$' + Math.round(Number(n) || 0).toLocaleString('es-CL');
     }
 
+    function formatFolio(n) {
+      return '#' + String(Number(n) || 1).padStart(4, '0');
+    }
+
     function genId(prefix) {
       return prefix + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + tabName));
     }
 
     // Tema
@@ -975,21 +1127,16 @@
 
     // Tabs
     document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-        btn.classList.add('active');
-        document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
-      });
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
 
     // Catalogo Marcas / Modelos
     function initCatalogo() {
       const dlMarcas = document.getElementById('listaMarcas');
-      dlMarcas.innerHTML = Object.keys(CATALOGO_CHILE).map(m => `<option value="${m}">`).join('');
+      dlMarcas.innerHTML = Object.keys(CATALOGO_CHILE).map(m => `<option value="${esc(m)}">`).join('');
       document.getElementById('vehMarca').addEventListener('input', e => {
         const modelos = CATALOGO_CHILE[e.target.value] || [];
-        document.getElementById('listaModelos').innerHTML = modelos.map(mod => `<option value="${mod}">`).join('');
+        document.getElementById('listaModelos').innerHTML = modelos.map(mod => `<option value="${esc(mod)}">`).join('');
       });
     }
 
@@ -998,16 +1145,77 @@
       const cont = document.getElementById('checklistContainer');
       cont.innerHTML = Object.entries(CHECKLIST_CATEGORIAS).map(([cat, items]) => `
         <div class="check-cat">
-          <h4>${cat}</h4>
+          <h4>${esc(cat)}</h4>
           ${items.map(item => `
             <label class="check-item">
-              <input type="checkbox" class="chk-repuesto" value="${item}" />
-              <span>${item}</span>
+              <input type="checkbox" class="chk-repuesto" value="${esc(item)}" />
+              <span>${esc(item)}</span>
             </label>
           `).join('')}
         </div>
       `).join('');
     }
+
+    // Catálogo de precios frecuentes
+    function renderCatalogoPrecios() {
+      const sel = document.getElementById('selectCatalogoPrecio');
+      const prev = sel.value;
+      sel.innerHTML = '<option value="">⚡ Autocompletar desde catálogo...</option>' +
+        (db.catalogoPrecios || []).map(item =>
+          `<option value="${esc(item.id)}">${esc(item.descripcion)} — ${clp(item.precio)}</option>`
+        ).join('');
+      if (prev && (db.catalogoPrecios || []).some(x => x.id === prev)) sel.value = prev;
+
+      const tbody = document.getElementById('tbodyCatalogoPrecios');
+      tbody.innerHTML = (db.catalogoPrecios || []).map(item => `
+        <tr>
+          <td><span class="badge">${esc(item.categoria)}</span></td>
+          <td>${esc(item.descripcion)}</td>
+          <td class="text-right"><strong>${clp(item.precio)}</strong></td>
+          <td><button type="button" class="btn btn-sm btn-danger" onclick="delCatalogoPrecio('${esc(item.id)}')">✕</button></td>
+        </tr>
+      `).join('') || '<tr><td colspan="4">Sin ítems en el catálogo.</td></tr>';
+    }
+
+    document.getElementById('formCatalogoPrecio').addEventListener('submit', e => {
+      e.preventDefault();
+      const categoria = document.getElementById('catPrecioCategoria').value;
+      const descripcion = document.getElementById('catPrecioDesc').value.trim();
+      const precio = parseFloat(document.getElementById('catPrecioValor').value) || 0;
+      if (!descripcion) return;
+      db.catalogoPrecios.push({ id: genId('cat'), categoria, descripcion, precio });
+      saveData();
+      e.target.reset();
+      renderCatalogoPrecios();
+      showToast('Ítem agregado al catálogo');
+    });
+
+    window.delCatalogoPrecio = id => {
+      db.catalogoPrecios = (db.catalogoPrecios || []).filter(x => x.id !== id);
+      saveData();
+      renderCatalogoPrecios();
+      showToast('Ítem eliminado del catálogo');
+    };
+
+    document.getElementById('btnResetCatalogoPrecios').addEventListener('click', () => {
+      if (!confirm('¿Restaurar el catálogo base de precios frecuentes?')) return;
+      db.catalogoPrecios = structuredClone(CATALOGO_PRECIOS_BASE);
+      saveData();
+      renderCatalogoPrecios();
+      showToast('Catálogo base restaurado');
+    });
+
+    document.getElementById('btnAddFromCatalogo').addEventListener('click', () => {
+      const id = document.getElementById('selectCatalogoPrecio').value;
+      if (!id) {
+        alert('Selecciona un ítem del catálogo primero.');
+        return;
+      }
+      const item = (db.catalogoPrecios || []).find(x => x.id === id);
+      if (!item) return;
+      addItemRow({ categoria: item.categoria, descripcion: item.descripcion, cantidad: 1, precio: item.precio });
+      showToast('Ítem agregado desde catálogo');
+    });
 
     // Items de presupuesto
     function addItemRow(item = { categoria: 'Repuesto', descripcion: '', cantidad: 1, precio: 0 }) {
@@ -1015,18 +1223,23 @@
       tr.innerHTML = `
         <td>
           <select class="item-cat">
-            <option ${item.categoria === 'Repuesto' ? 'selected' : ''}>Repuesto</option>
-            <option ${item.categoria === 'Material / Lubricante' ? 'selected' : ''}>Material / Lubricante</option>
-            <option ${item.categoria === 'Pieza / Equipo' ? 'selected' : ''}>Pieza / Equipo</option>
-            <option ${item.categoria === 'Mano de Obra' ? 'selected' : ''}>Mano de Obra</option>
+            <option>Repuesto</option>
+            <option>Material / Lubricante</option>
+            <option>Pieza / Equipo</option>
+            <option>Mano de Obra</option>
           </select>
         </td>
-        <td><input type="text" class="item-desc" value="${item.descripcion || ''}" placeholder="Ej. Aceite 5W-30 sintético 6L" /></td>
-        <td><input type="number" class="item-cant" min="0" step="0.5" value="${item.cantidad ?? 1}" /></td>
-        <td><input type="number" class="item-precio" min="0" value="${item.precio ?? 0}" /></td>
+        <td><input type="text" class="item-desc" placeholder="Ej. Aceite 5W-30 sintético 6L" /></td>
+        <td><input type="number" class="item-cant" min="0" step="0.5" value="1" /></td>
+        <td><input type="number" class="item-precio" min="0" value="0" /></td>
         <td class="text-right item-sub">$0</td>
         <td><button type="button" class="btn btn-sm btn-danger btn-del-row">✕</button></td>
       `;
+      tr.querySelector('.item-cat').value = item.categoria || 'Repuesto';
+      tr.querySelector('.item-desc').value = item.descripcion || '';
+      tr.querySelector('.item-cant').value = item.cantidad ?? 1;
+      tr.querySelector('.item-precio').value = item.precio ?? 0;
+
       tr.querySelector('.btn-del-row').addEventListener('click', () => {
         tr.remove();
         recalcTotals();
@@ -1076,6 +1289,113 @@
       }
     });
 
+    document.getElementById('mantVehiculoId').addEventListener('change', e => {
+      if (document.getElementById('mantId').value) return;
+      const v = db.vehiculos.find(x => x.id === e.target.value);
+      if (v && Number(v.km) > 0) {
+        const km = Number(v.km);
+        document.getElementById('mantKm').value = km;
+        document.getElementById('mantProximoKm').value = km + 10000;
+      }
+    });
+
+    // Filtros historial
+    document.getElementById('filtroEstadoHist').addEventListener('change', renderHistorial);
+    document.getElementById('filtroTextoHist').addEventListener('input', renderHistorial);
+    document.getElementById('btnLimpiarFiltrosHist').addEventListener('click', () => {
+      document.getElementById('filtroEstadoHist').value = 'ALL';
+      document.getElementById('filtroTextoHist').value = '';
+      renderHistorial();
+    });
+
+    function renderHistorial() {
+      const estadoFiltro = document.getElementById('filtroEstadoHist').value;
+      const textoFiltro = document.getElementById('filtroTextoHist').value.trim().toLowerCase();
+
+      const mSorted = [...db.mantenciones]
+        .sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''))
+        .filter(m => {
+          const estado = m.estado || 'Realizada';
+          if (estadoFiltro !== 'ALL' && estado !== estadoFiltro) return false;
+          if (!textoFiltro) return true;
+          const v = db.vehiculos.find(x => x.id === m.vehiculoId);
+          const c = v ? db.clientes.find(x => x.id === v.clienteId) : null;
+          const folioStr = formatFolio(m.folio).toLowerCase();
+          const hay = [
+            folioStr,
+            m.fecha,
+            estado,
+            c ? c.nombre : '',
+            v ? `${v.patente} ${v.marca} ${v.modelo}` : '',
+            (m.checklist || []).join(' '),
+            m.otros || ''
+          ].join(' ').toLowerCase();
+          return hay.includes(textoFiltro);
+        });
+
+      document.getElementById('tbodyMantenciones').innerHTML = mSorted.map(m => {
+        const v = db.vehiculos.find(x => x.id === m.vehiculoId);
+        const c = v ? db.clientes.find(x => x.id === v.clienteId) : null;
+        const checklist = m.checklist || [];
+        const resumen = checklist.slice(0, 3).join(', ') + (checklist.length > 3 ? ` (+${checklist.length - 3})` : '');
+        const esPresup = m.estado === 'Presupuesto';
+        const estadoBadge = esPresup
+          ? '<span class="badge badge-info">Presupuesto</span>'
+          : '<span class="badge badge-ok">Realizada</span>';
+        const btnConvertir = esPresup
+          ? `<button class="btn btn-sm btn-warn" onclick="convertirPresupuesto('${esc(m.id)}')" title="Convertir a Realizada y actualizar km">✔ Convertir</button>`
+          : '';
+        return `
+          <tr>
+            <td><strong>${esc(formatFolio(m.folio))}</strong></td>
+            <td>${esc(m.fecha)}</td>
+            <td>${estadoBadge}</td>
+            <td>${esc(c ? c.nombre : '-')}</td>
+            <td>${v ? `<strong>${esc(v.patente)}</strong> ${esc(v.marca)} ${esc(v.modelo)}` : '-'}</td>
+            <td>${(Number(m.km) || 0).toLocaleString('es-CL')} km</td>
+            <td style="max-width:240px;">${esc(resumen || m.otros || '-')}</td>
+            <td class="text-right"><strong>${clp(m.total)}</strong></td>
+            <td style="white-space:nowrap;">
+              ${btnConvertir}
+              <button class="btn btn-sm btn-primary" onclick="verFicha('${esc(m.id)}')">PDF</button>
+              <button class="btn btn-sm btn-ok" onclick="enviarWhatsApp('${esc(m.id)}')">WA</button>
+              <button class="btn btn-sm" onclick="editMant('${esc(m.id)}')">Editar</button>
+              <button class="btn btn-sm btn-danger" onclick="delMant('${esc(m.id)}')">✕</button>
+            </td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="9">Sin registros que coincidan con el filtro.</td></tr>';
+    }
+
+    // Convertir Presupuesto -> Realizada y actualizar km del vehículo
+    window.convertirPresupuesto = id => {
+      const m = db.mantenciones.find(x => x.id === id);
+      if (!m) return;
+      const v = db.vehiculos.find(x => x.id === m.vehiculoId);
+      const kmSugerido = Math.max(Number(m.km) || 0, Number(v && v.km) || 0);
+      const inputKm = prompt(
+        `Convertir ${formatFolio(m.folio)} (${v ? v.patente : 'vehículo'}) a MANTENCIÓN REALIZADA.\nConfirma o actualiza el kilometraje del vehículo:`,
+        String(kmSugerido)
+      );
+      if (inputKm === null) return;
+      const kmFinal = parseInt(inputKm.replace(/[^\d]/g, ''), 10);
+      if (isNaN(kmFinal) || kmFinal < 0) {
+        alert('Ingresa un kilometraje válido.');
+        return;
+      }
+      m.estado = 'Realizada';
+      m.km = kmFinal;
+      if (!m.proximoKm || m.proximoKm <= kmFinal) {
+        m.proximoKm = kmFinal + 10000;
+      }
+      if (v && kmFinal > (Number(v.km) || 0)) {
+        v.km = kmFinal;
+      }
+      saveData();
+      renderAll();
+      showToast(`Convertida a Realizada (${kmFinal.toLocaleString('es-CL')} km)`);
+    };
+
     // Render general
     function renderAll() {
       document.getElementById('headerWorkshopName').textContent = (db.config.nombre || 'MI TALLER MECÁNICO').toUpperCase();
@@ -1084,35 +1404,52 @@
       document.getElementById('cfgEmail').value = db.config.email || '';
       document.getElementById('cfgDireccion').value = db.config.direccion || '';
 
-      // KPIs
+      renderCatalogoPrecios();
+
+      // KPIs (separando Realizadas de Presupuestos)
+      const realizadas = db.mantenciones.filter(m => (m.estado || 'Realizada') === 'Realizada');
+      const presupuestos = db.mantenciones.filter(m => m.estado === 'Presupuesto');
+      const totalRealizado = realizadas.reduce((acc, m) => acc + (Number(m.total) || 0), 0);
+      const totalPresup = presupuestos.reduce((acc, m) => acc + (Number(m.total) || 0), 0);
+
       document.getElementById('kpiClientes').textContent = db.clientes.length;
       document.getElementById('kpiVehiculos').textContent = db.vehiculos.length;
-      document.getElementById('kpiMantenciones').textContent = db.mantenciones.length;
-      const totalAcum = db.mantenciones.reduce((acc, m) => acc + (Number(m.total) || 0), 0);
-      document.getElementById('kpiTotal').textContent = clp(totalAcum);
+      document.getElementById('kpiMantenciones').textContent = realizadas.length;
+      document.getElementById('kpiPresupuestos').textContent = `${presupuestos.length} presupuesto(s) pendiente(s)`;
+      document.getElementById('kpiTotal').textContent = clp(totalRealizado);
+      document.getElementById('kpiTotalPresup').textContent = `Presupuestos: ${clp(totalPresup)}`;
 
       // Selects
       const selCli = document.getElementById('vehClienteId');
-      selCli.innerHTML = db.clientes.map(c => `<option value="${c.id}">${c.nombre}</option>`).join('');
+      const prevCli = selCli.value;
+      selCli.innerHTML = db.clientes.length
+        ? db.clientes.map(c => `<option value="${esc(c.id)}">${esc(c.nombre)}</option>`).join('')
+        : '<option value="">Crea un cliente primero</option>';
+      if (prevCli && db.clientes.some(c => c.id === prevCli)) selCli.value = prevCli;
+
       const selVeh = document.getElementById('mantVehiculoId');
-      selVeh.innerHTML = db.vehiculos.map(v => {
-        const c = db.clientes.find(x => x.id === v.clienteId);
-        return `<option value="${v.id}">${v.patente} — ${v.marca} ${v.modelo} (${c ? c.nombre : 'Sin cliente'})</option>`;
-      }).join('');
+      const prevVeh = selVeh.value;
+      selVeh.innerHTML = db.vehiculos.length
+        ? db.vehiculos.map(v => {
+            const c = db.clientes.find(x => x.id === v.clienteId);
+            return `<option value="${esc(v.id)}">${esc(v.patente)} — ${esc(v.marca)} ${esc(v.modelo)} (${esc(c ? c.nombre : 'Sin cliente')})</option>`;
+          }).join('')
+        : '<option value="">Registra un vehículo primero</option>';
+      if (prevVeh && db.vehiculos.some(v => v.id === prevVeh)) selVeh.value = prevVeh;
 
       // Tabla Clientes
       document.getElementById('tbodyClientes').innerHTML = db.clientes.map(c => {
         const nVeh = db.vehiculos.filter(v => v.clienteId === c.id).length;
         return `
           <tr>
-            <td><strong>${c.nombre}</strong></td>
-            <td>${c.rut || '-'}</td>
-            <td>${c.telefono || '-'}</td>
-            <td>${c.email || '-'}</td>
+            <td><strong>${esc(c.nombre)}</strong></td>
+            <td>${esc(c.rut || '-')}</td>
+            <td>${esc(c.telefono || '-')}</td>
+            <td>${esc(c.email || '-')}</td>
             <td><span class="badge">${nVeh}</span></td>
             <td>
-              <button class="btn btn-sm" onclick="editCliente('${c.id}')">Editar</button>
-              <button class="btn btn-sm btn-danger" onclick="delCliente('${c.id}')">Borrar</button>
+              <button class="btn btn-sm" onclick="editCliente('${esc(c.id)}')">Editar</button>
+              <button class="btn btn-sm btn-danger" onclick="delCliente('${esc(c.id)}')">Borrar</button>
             </td>
           </tr>
         `;
@@ -1123,47 +1460,27 @@
         const c = db.clientes.find(x => x.id === v.clienteId);
         return `
           <tr>
-            <td><strong>${v.patente}</strong></td>
-            <td>${v.marca} ${v.modelo} ${v.anio || ''}</td>
-            <td>${v.vin || '-'}</td>
-            <td>${c ? c.nombre : '-'}</td>
+            <td><strong>${esc(v.patente)}</strong></td>
+            <td>${esc(v.marca)} ${esc(v.modelo)} ${esc(v.anio || '')}</td>
+            <td>${esc(v.vin || '-')}</td>
+            <td>${esc(c ? c.nombre : '-')}</td>
             <td>${(Number(v.km) || 0).toLocaleString('es-CL')} km</td>
             <td>
-              <button class="btn btn-sm" onclick="editVehiculo('${v.id}')">Editar</button>
-              <button class="btn btn-sm btn-danger" onclick="delVehiculo('${v.id}')">Borrar</button>
+              <button class="btn btn-sm" onclick="editVehiculo('${esc(v.id)}')">Editar</button>
+              <button class="btn btn-sm btn-danger" onclick="delVehiculo('${esc(v.id)}')">Borrar</button>
             </td>
           </tr>
         `;
       }).join('') || '<tr><td colspan="6">Sin vehículos registrados.</td></tr>';
 
-      // Tabla Mantenciones
-      const mSorted = [...db.mantenciones].sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''));
-      document.getElementById('tbodyMantenciones').innerHTML = mSorted.map(m => {
-        const v = db.vehiculos.find(x => x.id === m.vehiculoId);
-        const c = v ? db.clientes.find(x => x.id === v.clienteId) : null;
-        const resumen = (m.checklist || []).slice(0, 3).join(', ') + ((m.checklist || []).length > 3 ? ` (+${m.checklist.length - 3})` : '');
-        return `
-          <tr>
-            <td>${m.fecha}</td>
-            <td>${c ? c.nombre : '-'}</td>
-            <td>${v ? `<strong>${v.patente}</strong> ${v.marca} ${v.modelo}` : '-'}</td>
-            <td>${(Number(m.km) || 0).toLocaleString('es-CL')} km</td>
-            <td style="max-width:240px;">${resumen || m.otros || '-'}</td>
-            <td class="text-right"><strong>${clp(m.total)}</strong></td>
-            <td style="white-space:nowrap;">
-              <button class="btn btn-sm btn-primary" onclick="verFicha('${m.id}')">PDF</button>
-              <button class="btn btn-sm btn-ok" onclick="enviarWhatsApp('${m.id}')">WA</button>
-              <button class="btn btn-sm" onclick="editMant('${m.id}')">Editar</button>
-              <button class="btn btn-sm btn-danger" onclick="delMant('${m.id}')">✕</button>
-            </td>
-          </tr>
-        `;
-      }).join('') || '<tr><td colspan="7">Sin mantenciones registradas.</td></tr>';
+      renderHistorial();
 
-      // Alertas Dashboard
+      // Alertas Dashboard (solo mantenciones realizadas)
       const alertas = [];
       db.vehiculos.forEach(v => {
-        const hist = db.mantenciones.filter(m => m.vehiculoId === v.id).sort((a, b) => (b.km || 0) - (a.km || 0));
+        const hist = db.mantenciones
+          .filter(m => m.vehiculoId === v.id && (m.estado || 'Realizada') === 'Realizada')
+          .sort((a, b) => (b.km || 0) - (a.km || 0));
         if (!hist.length) return;
         const ult = hist[0];
         const diff = (ult.proximoKm || (ult.km + 10000)) - (v.km || ult.km);
@@ -1176,14 +1493,16 @@
       document.getElementById('alertCount').textContent = alertas.length;
       document.getElementById('tbodyAlertas').innerHTML = alertas.map(a => `
         <tr>
-          <td>${a.c ? a.c.nombre : '-'}</td>
-          <td><strong>${a.v.patente}</strong> — ${a.v.marca} ${a.v.modelo}</td>
+          <td>${esc(a.c ? a.c.nombre : '-')}</td>
+          <td><strong>${esc(a.v.patente)}</strong> — ${esc(a.v.marca)} ${esc(a.v.modelo)}</td>
           <td>${(Number(a.ult.km) || 0).toLocaleString('es-CL')} km</td>
           <td>${(Number(a.ult.proximoKm) || 0).toLocaleString('es-CL')} km</td>
           <td>${a.estado}</td>
-          <td><button class="btn btn-sm btn-ok" onclick="enviarWhatsApp('${a.ult.id}')">WhatsApp</button></td>
+          <td><button class="btn btn-sm btn-ok" onclick="enviarWhatsApp('${esc(a.ult.id)}')">WhatsApp</button></td>
         </tr>
       `).join('') || '<tr><td colspan="6">Sin alertas registradas.</td></tr>';
+
+      renderGlobalSearch();
     }
 
     // CRUD Clientes
@@ -1213,12 +1532,14 @@
     window.editCliente = id => {
       const c = db.clientes.find(x => x.id === id);
       if (!c) return;
+      switchTab('clientes');
       document.getElementById('cliId').value = c.id;
       document.getElementById('cliNombre').value = c.nombre;
       document.getElementById('cliRut').value = c.rut || '';
       document.getElementById('cliTelefono').value = c.telefono || '';
       document.getElementById('cliEmail').value = c.email || '';
       document.getElementById('cliDireccion').value = c.direccion || '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     };
     window.delCliente = id => {
       if (!confirm('¿Eliminar cliente y sus vehículos asociados?')) return;
@@ -1234,10 +1555,15 @@
     // CRUD Vehículos
     document.getElementById('formVehiculo').addEventListener('submit', e => {
       e.preventDefault();
+      const clienteId = document.getElementById('vehClienteId').value;
+      if (!clienteId) {
+        alert('Debes seleccionar o crear un cliente primero.');
+        return;
+      }
       const id = document.getElementById('vehId').value || genId('veh');
       const obj = {
         id,
-        clienteId: document.getElementById('vehClienteId').value,
+        clienteId,
         patente: document.getElementById('vehPatente').value.trim().toUpperCase(),
         marca: document.getElementById('vehMarca').value.trim(),
         modelo: document.getElementById('vehModelo').value.trim(),
@@ -1261,6 +1587,7 @@
     window.editVehiculo = id => {
       const v = db.vehiculos.find(x => x.id === id);
       if (!v) return;
+      switchTab('clientes');
       document.getElementById('vehId').value = v.id;
       document.getElementById('vehClienteId').value = v.clienteId;
       document.getElementById('vehPatente').value = v.patente;
@@ -1270,6 +1597,7 @@
       document.getElementById('vehCombustible').value = v.combustible || 'Diésel';
       document.getElementById('vehKm').value = v.km || 0;
       document.getElementById('vehVin').value = v.vin || '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     };
     window.delVehiculo = id => {
       if (!confirm('¿Eliminar vehículo y sus mantenciones?')) return;
@@ -1281,27 +1609,60 @@
     };
 
     // CRUD Mantenciones
-    function resetMantForm() {
+    function nextFolio() {
+      const maxF = db.mantenciones.reduce((max, m) => Math.max(max, Number(m.folio) || 0), 0);
+      return maxF + 1;
+    }
+
+    function resetMantForm(vehiculoIdPreselect = '') {
       document.getElementById('formMant').reset();
       document.getElementById('mantId').value = '';
+      document.getElementById('mantEstado').value = 'Realizada';
       document.getElementById('mantFecha').value = new Date().toISOString().slice(0, 10);
       document.querySelectorAll('.chk-repuesto').forEach(ch => ch.checked = false);
       document.getElementById('tbodyItems').innerHTML = '';
       addItemRow({ categoria: 'Mano de Obra', descripcion: '', cantidad: 1, precio: 0 });
+      if (vehiculoIdPreselect) {
+        const sel = document.getElementById('mantVehiculoId');
+        if (db.vehiculos.some(v => v.id === vehiculoIdPreselect)) {
+          sel.value = vehiculoIdPreselect;
+          const v = db.vehiculos.find(x => x.id === vehiculoIdPreselect);
+          if (v && Number(v.km) > 0) {
+            document.getElementById('mantKm').value = Number(v.km);
+            document.getElementById('mantProximoKm').value = Number(v.km) + 10000;
+          }
+        }
+      }
       recalcTotals();
     }
-    document.getElementById('btnNuevaMant').addEventListener('click', resetMantForm);
+    document.getElementById('btnNuevaMant').addEventListener('click', () => resetMantForm());
+
+    window.iniciarMantParaVehiculo = vehId => {
+      switchTab('mantenciones');
+      resetMantForm(vehId);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
 
     document.getElementById('formMant').addEventListener('submit', e => {
       e.preventDefault();
-      const id = document.getElementById('mantId').value || genId('mant');
       const vehiculoId = document.getElementById('mantVehiculoId').value;
+      if (!vehiculoId) {
+        alert('Debes seleccionar un vehículo primero.');
+        return;
+      }
+      const existingId = document.getElementById('mantId').value;
+      const existing = existingId ? db.mantenciones.find(x => x.id === existingId) : null;
+      const id = existingId || genId('mant');
+      const folio = existing ? (existing.folio || nextFolio()) : nextFolio();
+      const estado = document.getElementById('mantEstado').value || 'Realizada';
       const km = parseInt(document.getElementById('mantKm').value, 10) || 0;
       const proximoKm = parseInt(document.getElementById('mantProximoKm').value, 10) || (km + 10000);
       const checklist = Array.from(document.querySelectorAll('.chk-repuesto:checked')).map(ch => ch.value);
       const { desc, incIva, total } = recalcTotals();
       const obj = {
         id,
+        folio,
+        estado,
         vehiculoId,
         fecha: document.getElementById('mantFecha').value,
         km,
@@ -1317,18 +1678,20 @@
       const idx = db.mantenciones.findIndex(x => x.id === id);
       if (idx >= 0) db.mantenciones[idx] = obj; else db.mantenciones.push(obj);
       const v = db.vehiculos.find(x => x.id === vehiculoId);
-      if (v && km > (v.km || 0)) v.km = km;
+      if (v && estado === 'Realizada' && km > (v.km || 0)) v.km = km;
       saveData();
       resetMantForm();
       renderAll();
-      showToast('Mantención guardada');
+      showToast('Registro guardado');
     });
 
     window.editMant = id => {
       const m = db.mantenciones.find(x => x.id === id);
       if (!m) return;
+      switchTab('mantenciones');
       document.getElementById('mantId').value = m.id;
       document.getElementById('mantVehiculoId').value = m.vehiculoId;
+      document.getElementById('mantEstado').value = m.estado || 'Realizada';
       document.getElementById('mantFecha').value = m.fecha;
       document.getElementById('mantKm').value = m.km;
       document.getElementById('mantProximoKm').value = m.proximoKm || (m.km + 10000);
@@ -1362,31 +1725,35 @@
       const subtotal = (m.items || []).reduce((s, it) => s + (it.cantidad * it.precio), 0);
       const neto = Math.max(0, subtotal - (m.descuento || 0));
       const iva = m.incluirIva ? Math.round(neto * 0.19) : 0;
+      const tituloDoc = m.estado === 'Presupuesto' ? 'PRESUPUESTO DE MANTENCIÓN' : 'FICHA DE MANTENCIÓN';
 
       document.getElementById('printArea').innerHTML = `
         <div class="print-header">
           <div>
-            <h2>${db.config.nombre || 'Mi Taller Mecánico'}</h2>
+            <h2>${esc(db.config.nombre || 'Mi Taller Mecánico')}</h2>
             <div style="font-size:0.82rem; color:#475569;">
-              ${db.config.direccion || ''} ${db.config.telefono ? '• ' + db.config.telefono : ''} ${db.config.email ? '• ' + db.config.email : ''}
+              ${esc(db.config.direccion || '')}
+              ${db.config.telefono ? ' • ' + esc(db.config.telefono) : ''}
+              ${db.config.email ? ' • ' + esc(db.config.email) : ''}
             </div>
           </div>
           <div style="text-align:right; font-size:0.85rem;">
-            <strong>FICHA DE MANTENCIÓN</strong><br/>
-            Fecha: ${m.fecha}
+            <strong>${tituloDoc}</strong><br/>
+            Folio: <strong>${esc(formatFolio(m.folio))}</strong><br/>
+            Fecha: ${esc(m.fecha)}
           </div>
         </div>
 
         <div class="print-grid">
           <div class="print-box">
-            <strong>Cliente:</strong> ${c.nombre || '-'}<br/>
-            <strong>RUT:</strong> ${c.rut || '-'}<br/>
-            <strong>Teléfono:</strong> ${c.telefono || '-'}<br/>
-            <strong>Email:</strong> ${c.email || '-'}
+            <strong>Cliente:</strong> ${esc(c.nombre || '-')}<br/>
+            <strong>RUT:</strong> ${esc(c.rut || '-')}<br/>
+            <strong>Teléfono:</strong> ${esc(c.telefono || '-')}<br/>
+            <strong>Email:</strong> ${esc(c.email || '-')}
           </div>
           <div class="print-box">
-            <strong>Vehículo:</strong> ${v.marca || ''} ${v.modelo || ''} ${v.anio || ''}<br/>
-            <strong>Patente:</strong> ${v.patente || '-'} | <strong>VIN:</strong> ${v.vin || '-'}<br/>
+            <strong>Vehículo:</strong> ${esc(v.marca || '')} ${esc(v.modelo || '')} ${esc(v.anio || '')}<br/>
+            <strong>Patente:</strong> ${esc(v.patente || '-')} | <strong>VIN:</strong> ${esc(v.vin || '-')}<br/>
             <strong>Km Ingreso:</strong> ${(Number(m.km) || 0).toLocaleString('es-CL')} km<br/>
             <strong>Próximo Cambio:</strong> ${(Number(m.proximoKm) || 0).toLocaleString('es-CL')} km
           </div>
@@ -1395,10 +1762,10 @@
         <div class="print-box" style="margin-bottom:10px;">
           <strong>Repuestos / Trabajos Realizados (Checklist):</strong>
           <div class="chips">
-            ${(m.checklist || []).length ? m.checklist.map(x => `<span class="chip">✔ ${x}</span>`).join('') : '<span style="font-size:0.82rem;">Sin ítems marcados</span>'}
+            ${(m.checklist || []).length ? m.checklist.map(x => `<span class="chip">✔ ${esc(x)}</span>`).join('') : '<span style="font-size:0.82rem;">Sin ítems marcados</span>'}
           </div>
-          ${m.otros ? `<p style="margin:8px 0 0; font-size:0.85rem;"><strong>Otros repuestos / detalle:</strong> ${m.otros}</p>` : ''}
-          ${m.comentarios ? `<p style="margin:6px 0 0; font-size:0.85rem;"><strong>Comentarios técnicos:</strong> ${m.comentarios}</p>` : ''}
+          ${m.otros ? `<p style="margin:8px 0 0; font-size:0.85rem;"><strong>Otros repuestos / detalle:</strong> ${esc(m.otros)}</p>` : ''}
+          ${m.comentarios ? `<p style="margin:6px 0 0; font-size:0.85rem;"><strong>Comentarios técnicos:</strong> ${esc(m.comentarios)}</p>` : ''}
         </div>
 
         <table style="margin-bottom:10px;">
@@ -1414,9 +1781,9 @@
           <tbody>
             ${(m.items || []).map(it => `
               <tr>
-                <td>${it.categoria}</td>
-                <td>${it.descripcion}</td>
-                <td class="text-right">${it.cantidad}</td>
+                <td>${esc(it.categoria)}</td>
+                <td>${esc(it.descripcion)}</td>
+                <td class="text-right">${esc(it.cantidad)}</td>
                 <td class="text-right">${clp(it.precio)}</td>
                 <td class="text-right">${clp(it.cantidad * it.precio)}</td>
               </tr>
@@ -1434,8 +1801,17 @@
       document.getElementById('modalPrint').classList.add('open');
     };
 
+    const modalPrintEl = document.getElementById('modalPrint');
     document.getElementById('btnCloseModal').addEventListener('click', () => {
-      document.getElementById('modalPrint').classList.remove('open');
+      modalPrintEl.classList.remove('open');
+    });
+    modalPrintEl.addEventListener('click', e => {
+      if (e.target === modalPrintEl) modalPrintEl.classList.remove('open');
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && modalPrintEl.classList.contains('open')) {
+        modalPrintEl.classList.remove('open');
+      }
     });
     document.getElementById('btnPrintNow').addEventListener('click', () => window.print());
 
@@ -1446,9 +1822,10 @@
       const v = db.vehiculos.find(x => x.id === m.vehiculoId) || {};
       const c = db.clientes.find(x => x.id === v.clienteId) || {};
       const phone = (c.telefono || '').replace(/[^\d]/g, '');
+      const tipo = m.estado === 'Presupuesto' ? 'presupuesto' : 'mantención';
       const msg = [
-        `*${db.config.nombre || 'Mi Taller Mecánico'}*`,
-        `Hola ${c.nombre || 'cliente'}, te comparto el resumen de tu mantención:`,
+        `*${db.config.nombre || 'Mi Taller Mecánico'}* (${formatFolio(m.folio)})`,
+        `Hola ${c.nombre || 'cliente'}, te comparto el resumen de tu ${tipo}:`,
         `Vehículo: ${v.marca || ''} ${v.modelo || ''} (${v.patente || ''})`,
         `Fecha: ${m.fecha} | Km: ${(Number(m.km) || 0).toLocaleString('es-CL')} km`,
         `Próximo cambio: ${(Number(m.proximoKm) || 0).toLocaleString('es-CL')} km`,
@@ -1462,8 +1839,8 @@
     };
 
     // Buscador global
-    document.getElementById('globalSearch').addEventListener('input', e => {
-      const q = e.target.value.trim().toLowerCase();
+    function renderGlobalSearch() {
+      const q = document.getElementById('globalSearch').value.trim().toLowerCase();
       const box = document.getElementById('globalSearchResults');
       if (!q) { box.innerHTML = ''; return; }
       const vehMatches = db.vehiculos.filter(v => {
@@ -1473,12 +1850,26 @@
       });
       box.innerHTML = vehMatches.map(v => {
         const c = db.clientes.find(x => x.id === v.clienteId);
-        return `<div style="padding:8px; border:1px solid var(--border); border-radius:8px; margin-bottom:6px;">
-          <strong>${v.patente}</strong> — ${v.marca} ${v.modelo} (${(Number(v.km)||0).toLocaleString('es-CL')} km)
-          <div style="font-size:0.82rem; color:var(--text-muted);">Cliente: ${c ? c.nombre : '-'} ${c && c.telefono ? '• ' + c.telefono : ''}</div>
-        </div>`;
+        const ultMant = [...db.mantenciones]
+          .filter(m => m.vehiculoId === v.id)
+          .sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''))[0];
+        return `
+          <div class="search-result-card">
+            <div>
+              <strong>${esc(v.patente)}</strong> — ${esc(v.marca)} ${esc(v.modelo)} (${(Number(v.km) || 0).toLocaleString('es-CL')} km)
+              <div style="font-size:0.82rem; color:var(--text-muted);">
+                Cliente: ${esc(c ? c.nombre : '-')} ${c && c.telefono ? '• ' + esc(c.telefono) : ''}
+              </div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-sm btn-primary" onclick="iniciarMantParaVehiculo('${esc(v.id)}')">+ Mantención</button>
+              ${ultMant ? `<button class="btn btn-sm" onclick="verFicha('${esc(ultMant.id)}')">Último PDF</button>` : ''}
+            </div>
+          </div>
+        `;
       }).join('') || '<div style="color:var(--text-muted); font-size:0.86rem;">Sin resultados para esa búsqueda.</div>';
-    });
+    }
+    document.getElementById('globalSearch').addEventListener('input', renderGlobalSearch);
 
     // Configuración
     document.getElementById('formConfig').addEventListener('submit', e => {
@@ -1512,7 +1903,14 @@
         try {
           const parsed = JSON.parse(reader.result);
           if (parsed.clientes && parsed.vehiculos && parsed.mantenciones) {
-            db = { ...structuredClone(DEFAULT_DATA), ...parsed };
+            db = {
+              ...structuredClone(DEFAULT_DATA),
+              ...parsed,
+              config: { ...DEFAULT_DATA.config, ...(parsed.config || {}) },
+              catalogoPrecios: Array.isArray(parsed.catalogoPrecios)
+                ? parsed.catalogoPrecios
+                : structuredClone(CATALOGO_PRECIOS_BASE)
+            };
             saveData();
             applyTheme(db.theme || 'dark');
             renderAll();
