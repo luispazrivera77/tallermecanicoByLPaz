@@ -182,6 +182,21 @@
     .kpi-value { font-size: 1.55rem; font-weight: 700; margin-top: 4px; }
     .kpi-sub { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
 
+    .month-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .month-stat {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+    }
+    .month-stat .lbl { font-size: 0.76rem; color: var(--text-muted); }
+    .month-stat .val { font-size: 1.2rem; font-weight: 700; margin-top: 2px; }
+
     .grid-2 {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -241,7 +256,7 @@
     .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
     .btn-sm { padding: 5px 9px; font-size: 0.78rem; }
 
-    /* Checklist 31 repuestos */
+    /* Checklist 32 repuestos */
     .checklist-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
@@ -387,6 +402,7 @@
       z-index: 100;
     }
     .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.warn { background: var(--warn); color: #111827; }
 
     /* Modal Ficha Imprimible */
     .modal-backdrop {
@@ -543,6 +559,53 @@
           <div class="kpi-label">Total Realizado (CLP)</div>
           <div class="kpi-value" id="kpiTotal">$0</div>
           <div class="kpi-sub" id="kpiTotalPresup">Presupuestos: $0</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>📅 Resumen Mensual y Filtro por Mes</span>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <select id="filtroMesDashboard" style="width:auto; min-width:190px; padding:6px 10px; font-size:0.84rem;">
+              <option value="ALL">Todos los meses</option>
+            </select>
+            <button type="button" class="btn btn-sm" id="btnResetMesDashboard">Ver todo</button>
+          </div>
+        </div>
+
+        <div class="month-stats">
+          <div class="month-stat">
+            <div class="lbl">Realizadas en período</div>
+            <div class="val" id="mesCountRealizadas">0</div>
+          </div>
+          <div class="month-stat">
+            <div class="lbl">Total Realizado (CLP)</div>
+            <div class="val" id="mesTotalRealizado" style="color:var(--ok);">$0</div>
+          </div>
+          <div class="month-stat">
+            <div class="lbl">Presupuestos en período</div>
+            <div class="val" id="mesCountPresup">0</div>
+          </div>
+          <div class="month-stat">
+            <div class="lbl">Total Presupuestos (CLP)</div>
+            <div class="val" id="mesTotalPresup" style="color:var(--accent);">$0</div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Mes</th>
+                <th class="text-right">Realizadas</th>
+                <th class="text-right">Total Realizado</th>
+                <th class="text-right">Presupuestos</th>
+                <th class="text-right">Total Presupuestos</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyResumenMensual"></tbody>
+          </table>
         </div>
       </div>
 
@@ -744,7 +807,7 @@
           </div>
 
           <div style="margin-top:14px;">
-            <label style="font-size:0.86rem; color:var(--text);">✅ Checklist Rápida de Repuestos y Trabajos (31 ítems habituales)</label>
+            <label style="font-size:0.86rem; color:var(--text);">✅ Checklist Rápida de Repuestos y Trabajos (32 ítems habituales)</label>
             <div class="checklist-grid" id="checklistContainer"></div>
           </div>
 
@@ -818,6 +881,9 @@
       <div class="card">
         <div class="card-title"><span>📚 Historial de Mantenciones y Presupuestos</span></div>
         <div class="filter-bar">
+          <select id="filtroMesHist">
+            <option value="ALL">Todos los meses</option>
+          </select>
           <select id="filtroEstadoHist">
             <option value="ALL">Todos los estados</option>
             <option value="Realizada">Solo Realizadas</option>
@@ -882,6 +948,7 @@
           <button type="button" class="btn btn-sm" id="btnResetCatalogoPrecios">Restaurar base</button>
         </div>
         <form id="formCatalogoPrecio" class="grid-4" style="align-items:end; margin-bottom:14px;">
+          <input type="hidden" id="catPrecioId" />
           <div>
             <label>Categoría</label>
             <select id="catPrecioCategoria">
@@ -899,8 +966,9 @@
             <label>Precio Unitario (CLP) *</label>
             <input type="number" id="catPrecioValor" required min="0" placeholder="Ej. 14990" />
           </div>
-          <div>
-            <button type="submit" class="btn btn-primary" style="width:100%;">+ Guardar en Catálogo</button>
+          <div style="display:flex; gap:6px;">
+            <button type="submit" class="btn btn-primary" id="btnSaveCatalogoPrecio" style="flex:1;">+ Guardar</button>
+            <button type="button" class="btn" id="btnCancelCatalogoPrecio" style="display:none;">Cancelar</button>
           </div>
         </form>
         <div class="table-wrap">
@@ -910,7 +978,7 @@
                 <th>Categoría</th>
                 <th>Descripción</th>
                 <th class="text-right">Precio Ref. (CLP)</th>
-                <th style="width:90px;">Acción</th>
+                <th style="width:135px;">Acciones</th>
               </tr>
             </thead>
             <tbody id="tbodyCatalogoPrecios"></tbody>
@@ -1050,7 +1118,72 @@
       ]
     };
 
+    function normalizeData(parsed) {
+      const base = structuredClone(DEFAULT_DATA);
+      const source = parsed && typeof parsed === 'object' ? parsed : {};
+      const merged = {
+        ...base,
+        ...source,
+        theme: source.theme === 'light' ? 'light' : 'dark',
+        config: { ...base.config, ...(source.config || {}) },
+        catalogoPrecios: Array.isArray(source.catalogoPrecios)
+          ? source.catalogoPrecios.map((item, i) => ({
+              id: item.id || `cat_imp_${i + 1}`,
+              categoria: item.categoria || 'Repuesto',
+              descripcion: String(item.descripcion || '').trim(),
+              precio: Math.max(0, Number(item.precio) || 0)
+            })).filter(item => item.descripcion)
+          : structuredClone(CATALOGO_PRECIOS_BASE),
+        clientes: Array.isArray(source.clientes) ? source.clientes : [],
+        vehiculos: Array.isArray(source.vehiculos)
+          ? source.vehiculos.map(v => ({
+              ...v,
+              patente: String(v.patente || '').trim().toUpperCase(),
+              km: Math.max(0, Number(v.km) || 0)
+            }))
+          : []
+      };
+
+      const usedFolios = new Set();
+      let maxFolio = 0;
+      merged.mantenciones = (Array.isArray(source.mantenciones) ? source.mantenciones : []).map((m, idx) => {
+        const estado = m.estado === 'Presupuesto' ? 'Presupuesto' : 'Realizada';
+        let folio = Number(m.folio);
+        if (!Number.isInteger(folio) || folio <= 0 || usedFolios.has(folio)) {
+          folio = Math.max(maxFolio + 1, idx + 1);
+          while (usedFolios.has(folio)) folio++;
+        }
+        usedFolios.add(folio);
+        if (folio > maxFolio) maxFolio = folio;
+
+        const items = Array.isArray(m.items) ? m.items : [];
+        const subtotal = items.reduce((s, it) => s + ((Number(it.cantidad) || 0) * (Number(it.precio) || 0)), 0);
+        const descuento = Math.max(0, Number(m.descuento) || 0);
+        const incluirIva = Boolean(m.incluirIva);
+        const neto = Math.max(0, subtotal - descuento);
+        const iva = incluirIva ? Math.round(neto * 0.19) : 0;
+        const total = typeof m.total === 'number' && !Number.isNaN(m.total) ? m.total : (neto + iva);
+
+        return {
+          ...m,
+          id: m.id || `mant_imp_${idx + 1}`,
+          folio,
+          estado,
+          km: Math.max(0, Number(m.km) || 0),
+          proximoKm: Math.max(0, Number(m.proximoKm) || ((Number(m.km) || 0) + 10000)),
+          checklist: Array.isArray(m.checklist) ? m.checklist : [],
+          items,
+          descuento,
+          incluirIva,
+          total
+        };
+      });
+
+      return merged;
+    }
+
     let db = loadData();
+    let selectedMonth = 'ALL';
 
     function esc(str) {
       return String(str ?? '')
@@ -1065,35 +1198,28 @@
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return structuredClone(DEFAULT_DATA);
-        const parsed = JSON.parse(raw);
-        const merged = {
-          ...structuredClone(DEFAULT_DATA),
-          ...parsed,
-          config: { ...DEFAULT_DATA.config, ...(parsed.config || {}) },
-          catalogoPrecios: Array.isArray(parsed.catalogoPrecios)
-            ? parsed.catalogoPrecios
-            : structuredClone(CATALOGO_PRECIOS_BASE)
-        };
-        merged.mantenciones = (merged.mantenciones || []).map((m, idx) => ({
-          estado: 'Realizada',
-          folio: idx + 1,
-          ...m
-        }));
-        return merged;
+        return normalizeData(JSON.parse(raw));
       } catch {
         return structuredClone(DEFAULT_DATA);
       }
     }
 
     function saveData() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        return true;
+      } catch {
+        showToast('Aviso: no se pudo guardar en localStorage (revisa espacio o modo privado)', 'warn');
+        return false;
+      }
     }
 
-    function showToast(msg = 'Guardado correctamente') {
+    function showToast(msg = 'Guardado correctamente', type = 'ok') {
       const t = document.getElementById('toast');
       t.textContent = msg;
+      t.classList.toggle('warn', type === 'warn');
       t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 2200);
+      setTimeout(() => t.classList.remove('show'), 2600);
     }
 
     function clp(n) {
@@ -1102,6 +1228,14 @@
 
     function formatFolio(n) {
       return '#' + String(Number(n) || 1).padStart(4, '0');
+    }
+
+    function formatMonthLabel(ym) {
+      if (!ym || !/^\d{4}-\d{2}$/.test(ym)) return ym || '-';
+      const [y, m] = ym.split('-').map(Number);
+      const d = new Date(y, m - 1, 1);
+      const txt = d.toLocaleDateString('es-CL', { month: 'long', year: 'numeric' });
+      return txt.charAt(0).toUpperCase() + txt.slice(1);
     }
 
     function genId(prefix) {
@@ -1115,9 +1249,10 @@
 
     // Tema
     function applyTheme(theme) {
-      document.documentElement.setAttribute('data-theme', theme);
-      document.getElementById('btnToggleTheme').textContent = theme === 'dark' ? '☀️ Modo Claro' : '🌙 Modo Oscuro';
-      db.theme = theme;
+      const validTheme = theme === 'light' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', validTheme);
+      document.getElementById('btnToggleTheme').textContent = validTheme === 'dark' ? '☀️ Modo Claro' : '🌙 Modo Oscuro';
+      db.theme = validTheme;
       saveData();
     }
 
@@ -1140,7 +1275,7 @@
       });
     }
 
-    // Checklist 31 repuestos
+    // Checklist 32 repuestos
     function initChecklist() {
       const cont = document.getElementById('checklistContainer');
       cont.innerHTML = Object.entries(CHECKLIST_CATEGORIAS).map(([cat, items]) => `
@@ -1156,7 +1291,14 @@
       `).join('');
     }
 
-    // Catálogo de precios frecuentes
+    // Catálogo de precios frecuentes (con edición)
+    function resetCatalogoForm() {
+      document.getElementById('formCatalogoPrecio').reset();
+      document.getElementById('catPrecioId').value = '';
+      document.getElementById('btnSaveCatalogoPrecio').textContent = '+ Guardar';
+      document.getElementById('btnCancelCatalogoPrecio').style.display = 'none';
+    }
+
     function renderCatalogoPrecios() {
       const sel = document.getElementById('selectCatalogoPrecio');
       const prev = sel.value;
@@ -1172,26 +1314,54 @@
           <td><span class="badge">${esc(item.categoria)}</span></td>
           <td>${esc(item.descripcion)}</td>
           <td class="text-right"><strong>${clp(item.precio)}</strong></td>
-          <td><button type="button" class="btn btn-sm btn-danger" onclick="delCatalogoPrecio('${esc(item.id)}')">✕</button></td>
+          <td style="white-space:nowrap;">
+            <button type="button" class="btn btn-sm" onclick="editCatalogoPrecio('${esc(item.id)}')">Editar</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="delCatalogoPrecio('${esc(item.id)}')">✕</button>
+          </td>
         </tr>
       `).join('') || '<tr><td colspan="4">Sin ítems en el catálogo.</td></tr>';
     }
 
     document.getElementById('formCatalogoPrecio').addEventListener('submit', e => {
       e.preventDefault();
+      const editId = document.getElementById('catPrecioId').value;
       const categoria = document.getElementById('catPrecioCategoria').value;
       const descripcion = document.getElementById('catPrecioDesc').value.trim();
-      const precio = parseFloat(document.getElementById('catPrecioValor').value) || 0;
+      const precio = Math.max(0, parseFloat(document.getElementById('catPrecioValor').value) || 0);
       if (!descripcion) return;
-      db.catalogoPrecios.push({ id: genId('cat'), categoria, descripcion, precio });
+
+      if (editId) {
+        const idx = db.catalogoPrecios.findIndex(x => x.id === editId);
+        if (idx >= 0) {
+          db.catalogoPrecios[idx] = { id: editId, categoria, descripcion, precio };
+        }
+        showToast('Ítem del catálogo actualizado');
+      } else {
+        db.catalogoPrecios.push({ id: genId('cat'), categoria, descripcion, precio });
+        showToast('Ítem agregado al catálogo');
+      }
       saveData();
-      e.target.reset();
+      resetCatalogoForm();
       renderCatalogoPrecios();
-      showToast('Ítem agregado al catálogo');
     });
+
+    document.getElementById('btnCancelCatalogoPrecio').addEventListener('click', resetCatalogoForm);
+
+    window.editCatalogoPrecio = id => {
+      const item = (db.catalogoPrecios || []).find(x => x.id === id);
+      if (!item) return;
+      document.getElementById('catPrecioId').value = item.id;
+      document.getElementById('catPrecioCategoria').value = item.categoria;
+      document.getElementById('catPrecioDesc').value = item.descripcion;
+      document.getElementById('catPrecioValor').value = item.precio;
+      document.getElementById('btnSaveCatalogoPrecio').textContent = '💾 Actualizar';
+      document.getElementById('btnCancelCatalogoPrecio').style.display = 'inline-flex';
+      document.getElementById('catPrecioDesc').focus();
+    };
 
     window.delCatalogoPrecio = id => {
       db.catalogoPrecios = (db.catalogoPrecios || []).filter(x => x.id !== id);
+      if (document.getElementById('catPrecioId').value === id) resetCatalogoForm();
       saveData();
       renderCatalogoPrecios();
       showToast('Ítem eliminado del catálogo');
@@ -1200,6 +1370,7 @@
     document.getElementById('btnResetCatalogoPrecios').addEventListener('click', () => {
       if (!confirm('¿Restaurar el catálogo base de precios frecuentes?')) return;
       db.catalogoPrecios = structuredClone(CATALOGO_PRECIOS_BASE);
+      resetCatalogoForm();
       saveData();
       renderCatalogoPrecios();
       showToast('Catálogo base restaurado');
@@ -1268,7 +1439,7 @@
         subtotal += sub;
         tr.querySelector('.item-sub').textContent = clp(sub);
       });
-      const desc = parseFloat(document.getElementById('mantDescuento').value) || 0;
+      const desc = Math.max(0, parseFloat(document.getElementById('mantDescuento').value) || 0);
       const neto = Math.max(0, subtotal - desc);
       const incIva = document.getElementById('mantIncluirIva').checked;
       const iva = incIva ? Math.round(neto * 0.19) : 0;
@@ -1299,13 +1470,100 @@
       }
     });
 
+    // Sincronización del filtro de mes (Dashboard <-> Historial)
+    function setMonthFilter(ym) {
+      selectedMonth = ym || 'ALL';
+      renderDashboardMonthly();
+      renderHistorial();
+    }
+
+    function renderDashboardMonthly() {
+      const mapMes = new Map();
+      db.mantenciones.forEach(m => {
+        const ym = (m.fecha && /^\d{4}-\d{2}/.test(m.fecha)) ? m.fecha.slice(0, 7) : 'Sin fecha';
+        if (!mapMes.has(ym)) {
+          mapMes.set(ym, { ym, countReal: 0, totalReal: 0, countPresup: 0, totalPresup: 0 });
+        }
+        const row = mapMes.get(ym);
+        const total = Number(m.total) || 0;
+        if (m.estado === 'Presupuesto') {
+          row.countPresup += 1;
+          row.totalPresup += total;
+        } else {
+          row.countReal += 1;
+          row.totalReal += total;
+        }
+      });
+
+      const meses = Array.from(mapMes.values()).sort((a, b) => b.ym.localeCompare(a.ym));
+      if (selectedMonth !== 'ALL' && !mapMes.has(selectedMonth)) {
+        selectedMonth = 'ALL';
+      }
+
+      const optionsHtml = '<option value="ALL">Todos los meses</option>' +
+        meses.map(r => `<option value="${esc(r.ym)}">${esc(formatMonthLabel(r.ym))}</option>`).join('');
+
+      const selDash = document.getElementById('filtroMesDashboard');
+      selDash.innerHTML = optionsHtml;
+      selDash.value = selectedMonth;
+
+      const selHist = document.getElementById('filtroMesHist');
+      selHist.innerHTML = optionsHtml;
+      selHist.value = selectedMonth;
+
+      const filtrados = selectedMonth === 'ALL'
+        ? db.mantenciones
+        : db.mantenciones.filter(m => (m.fecha || '').slice(0, 7) === selectedMonth);
+
+      const realFil = filtrados.filter(m => (m.estado || 'Realizada') === 'Realizada');
+      const presupFil = filtrados.filter(m => m.estado === 'Presupuesto');
+
+      document.getElementById('mesCountRealizadas').textContent = realFil.length;
+      document.getElementById('mesTotalRealizado').textContent = clp(realFil.reduce((s, m) => s + (Number(m.total) || 0), 0));
+      document.getElementById('mesCountPresup').textContent = presupFil.length;
+      document.getElementById('mesTotalPresup').textContent = clp(presupFil.reduce((s, m) => s + (Number(m.total) || 0), 0));
+
+      document.getElementById('tbodyResumenMensual').innerHTML = meses.map(r => {
+        const active = r.ym === selectedMonth;
+        return `
+          <tr style="${active ? 'background:var(--bg-soft);' : ''}">
+            <td><strong>${esc(formatMonthLabel(r.ym))}</strong></td>
+            <td class="text-right">${r.countReal}</td>
+            <td class="text-right"><strong>${clp(r.totalReal)}</strong></td>
+            <td class="text-right">${r.countPresup}</td>
+            <td class="text-right">${clp(r.totalPresup)}</td>
+            <td style="white-space:nowrap;">
+              <button type="button" class="btn btn-sm ${active ? 'btn-primary' : ''}" onclick="seleccionarMesDashboard('${esc(r.ym)}')">
+                ${active ? 'Activo' : 'Filtrar'}
+              </button>
+              <button type="button" class="btn btn-sm btn-ok" onclick="verMesEnHistorial('${esc(r.ym)}')">
+                Ver historial
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="6">Sin movimientos mensuales registrados.</td></tr>';
+    }
+
+    window.seleccionarMesDashboard = ym => setMonthFilter(ym);
+
+    window.verMesEnHistorial = ym => {
+      setMonthFilter(ym);
+      switchTab('mantenciones');
+      document.getElementById('tbodyMantenciones').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
+    document.getElementById('filtroMesDashboard').addEventListener('change', e => setMonthFilter(e.target.value));
+    document.getElementById('filtroMesHist').addEventListener('change', e => setMonthFilter(e.target.value));
+    document.getElementById('btnResetMesDashboard').addEventListener('click', () => setMonthFilter('ALL'));
+
     // Filtros historial
     document.getElementById('filtroEstadoHist').addEventListener('change', renderHistorial);
     document.getElementById('filtroTextoHist').addEventListener('input', renderHistorial);
     document.getElementById('btnLimpiarFiltrosHist').addEventListener('click', () => {
       document.getElementById('filtroEstadoHist').value = 'ALL';
       document.getElementById('filtroTextoHist').value = '';
-      renderHistorial();
+      setMonthFilter('ALL');
     });
 
     function renderHistorial() {
@@ -1315,6 +1573,7 @@
       const mSorted = [...db.mantenciones]
         .sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''))
         .filter(m => {
+          if (selectedMonth !== 'ALL' && (m.fecha || '').slice(0, 7) !== selectedMonth) return false;
           const estado = m.estado || 'Realizada';
           if (estadoFiltro !== 'ALL' && estado !== estadoFiltro) return false;
           if (!textoFiltro) return true;
@@ -1406,7 +1665,7 @@
 
       renderCatalogoPrecios();
 
-      // KPIs (separando Realizadas de Presupuestos)
+      // KPIs generales
       const realizadas = db.mantenciones.filter(m => (m.estado || 'Realizada') === 'Realizada');
       const presupuestos = db.mantenciones.filter(m => m.estado === 'Presupuesto');
       const totalRealizado = realizadas.reduce((acc, m) => acc + (Number(m.total) || 0), 0);
@@ -1418,6 +1677,8 @@
       document.getElementById('kpiPresupuestos').textContent = `${presupuestos.length} presupuesto(s) pendiente(s)`;
       document.getElementById('kpiTotal').textContent = clp(totalRealizado);
       document.getElementById('kpiTotalPresup').textContent = `Presupuestos: ${clp(totalPresup)}`;
+
+      renderDashboardMonthly();
 
       // Selects
       const selCli = document.getElementById('vehClienteId');
@@ -1552,7 +1813,7 @@
       showToast('Cliente eliminado');
     };
 
-    // CRUD Vehículos
+    // CRUD Vehículos (con validación de patente duplicada)
     document.getElementById('formVehiculo').addEventListener('submit', e => {
       e.preventDefault();
       const clienteId = document.getElementById('vehClienteId').value;
@@ -1561,10 +1822,17 @@
         return;
       }
       const id = document.getElementById('vehId').value || genId('veh');
+      const patente = document.getElementById('vehPatente').value.trim().toUpperCase();
+      const duplicada = db.vehiculos.find(v => v.patente === patente && v.id !== id);
+      if (duplicada) {
+        const prop = db.clientes.find(c => c.id === duplicada.clienteId);
+        alert(`La patente ${patente} ya está registrada (${duplicada.marca} ${duplicada.modelo}${prop ? ' — ' + prop.nombre : ''}).`);
+        return;
+      }
       const obj = {
         id,
         clienteId,
-        patente: document.getElementById('vehPatente').value.trim().toUpperCase(),
+        patente,
         marca: document.getElementById('vehMarca').value.trim(),
         modelo: document.getElementById('vehModelo').value.trim(),
         anio: document.getElementById('vehAnio').value.trim(),
@@ -1614,7 +1882,18 @@
       return maxF + 1;
     }
 
-    function resetMantForm(vehiculoIdPreselect = '') {
+    function hasMantDraftData() {
+      const checks = Array.from(document.querySelectorAll('.chk-repuesto:checked')).length;
+      const otros = document.getElementById('mantOtros').value.trim();
+      const com = document.getElementById('mantComentarios').value.trim();
+      const items = getItemsFromForm();
+      return checks > 0 || Boolean(otros) || Boolean(com) || items.length > 0;
+    }
+
+    function resetMantForm(vehiculoIdPreselect = '', askConfirm = false) {
+      if (askConfirm && hasMantDraftData() && !confirm('¿Limpiar los datos actuales del formulario de mantención?')) {
+        return;
+      }
       document.getElementById('formMant').reset();
       document.getElementById('mantId').value = '';
       document.getElementById('mantEstado').value = 'Realizada';
@@ -1635,11 +1914,11 @@
       }
       recalcTotals();
     }
-    document.getElementById('btnNuevaMant').addEventListener('click', () => resetMantForm());
+    document.getElementById('btnNuevaMant').addEventListener('click', () => resetMantForm('', true));
 
     window.iniciarMantParaVehiculo = vehId => {
       switchTab('mantenciones');
-      resetMantForm(vehId);
+      resetMantForm(vehId, false);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
@@ -1887,11 +2166,12 @@
 
     // Exportar / Importar JSON
     document.getElementById('btnExportJson').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' }));
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
+      a.href = url;
       a.download = `respaldo_taller_${new Date().toISOString().slice(0,10)}.json`;
       a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
       showToast('Respaldo JSON descargado');
     });
 
@@ -1902,19 +2182,13 @@
       reader.onload = () => {
         try {
           const parsed = JSON.parse(reader.result);
-          if (parsed.clientes && parsed.vehiculos && parsed.mantenciones) {
-            db = {
-              ...structuredClone(DEFAULT_DATA),
-              ...parsed,
-              config: { ...DEFAULT_DATA.config, ...(parsed.config || {}) },
-              catalogoPrecios: Array.isArray(parsed.catalogoPrecios)
-                ? parsed.catalogoPrecios
-                : structuredClone(CATALOGO_PRECIOS_BASE)
-            };
+          if (Array.isArray(parsed.clientes) && Array.isArray(parsed.vehiculos) && Array.isArray(parsed.mantenciones)) {
+            db = normalizeData(parsed);
+            resetCatalogoForm();
             saveData();
             applyTheme(db.theme || 'dark');
             renderAll();
-            showToast('Datos restaurados desde JSON');
+            showToast('Datos restaurados y normalizados desde JSON');
           } else {
             alert('El archivo JSON no tiene el formato esperado.');
           }
