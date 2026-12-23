@@ -523,18 +523,10 @@
       font-weight: 600;
     }
 
-    /* === OPTIMIZACIÓN MÓVIL (<= 640px) === */
-    @media (max-width: 640px) {
-      html, body {
-        max-width: 100%;
-        overflow-x: hidden;
-      }
-
-      /* Header visible al tope; se oculta por completo al deslizar hacia abajo */
+    /* === OCULTAMIENTO DEL HEADER AL DESLIZAR (MÓVIL VERTICAL Y HORIZONTAL) === */
+    @media (max-width: 640px), (max-width: 960px) and (orientation: landscape) and (hover: none) and (pointer: coarse) {
       .app-header {
         position: static;
-        padding: 12px 14px;
-        gap: 10px;
         max-height: 360px;
         opacity: 1;
         overflow: hidden;
@@ -550,6 +542,22 @@
       }
       .search-drawer {
         position: static;
+      }
+    }
+
+    /* === OPTIMIZACIÓN MÓVIL (<= 640px) === */
+    @media (max-width: 640px) {
+      html, body {
+        max-width: 100%;
+        overflow-x: hidden;
+      }
+
+      /* Header visible al tope; se oculta por completo al deslizar hacia abajo */
+      .app-header {
+        padding: 12px 14px;
+        gap: 10px;
+      }
+      .search-drawer {
         padding: 10px 12px;
       }
       .brand h1 { font-size: 1rem; }
@@ -1489,13 +1497,16 @@
       }
     }
 
-    // Ocultar header y botones en celular al deslizar; reaparecen al volver al tope
+    // Ocultar header y botones en celular (vertical y horizontal) al deslizar; reaparecen al volver al tope
+    const mqAutoHideHeader = window.matchMedia(
+      '(max-width: 640px), (max-width: 960px) and (orientation: landscape) and (hover: none) and (pointer: coarse)'
+    );
     let scrollTicking = false;
     function updateMobileHeaderVisibility() {
       scrollTicking = false;
-      const isMobile = window.innerWidth <= 640;
+      const shouldAutoHide = mqAutoHideHeader.matches;
       const y = window.scrollY || window.pageYOffset || 0;
-      if (!isMobile || y <= 12) {
+      if (!shouldAutoHide || y <= 12) {
         appHeaderEl.classList.remove('mobile-header-hidden');
       } else {
         appHeaderEl.classList.add('mobile-header-hidden');
@@ -1514,6 +1525,9 @@
 
     window.addEventListener('scroll', onScrollOrResize, { passive: true });
     window.addEventListener('resize', onScrollOrResize, { passive: true });
+    if (mqAutoHideHeader.addEventListener) {
+      mqAutoHideHeader.addEventListener('change', onScrollOrResize);
+    }
 
     btnToggleSearchEl.addEventListener('click', () => {
       const isOpen = searchDrawerEl.classList.contains('open');
