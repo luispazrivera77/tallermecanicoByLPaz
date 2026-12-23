@@ -61,6 +61,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+      transition: max-height 0.22s ease, opacity 0.18s ease, padding 0.22s ease, border-color 0.22s ease;
     }
 
     html[data-theme="dark"] .app-header {
@@ -529,11 +530,23 @@
         overflow-x: hidden;
       }
 
-      /* Header más compacto y sin tapar pantalla al hacer scroll */
+      /* Header visible al tope; se oculta por completo al deslizar hacia abajo */
       .app-header {
         position: static;
         padding: 12px 14px;
         gap: 10px;
+        max-height: 360px;
+        opacity: 1;
+        overflow: hidden;
+      }
+      .app-header.mobile-header-hidden {
+        max-height: 0;
+        opacity: 0;
+        padding-top: 0;
+        padding-bottom: 0;
+        gap: 0;
+        border-bottom-width: 0;
+        pointer-events: none;
       }
       .search-drawer {
         position: static;
@@ -682,7 +695,7 @@
 </head>
 <body>
 
-  <header class="app-header">
+  <header class="app-header" id="appHeader">
     <div class="brand">
       <div class="brand-icon">🔧</div>
       <div>
@@ -1461,6 +1474,7 @@
     }
 
     // Buscador desplegable superior
+    const appHeaderEl = document.getElementById('appHeader');
     const searchDrawerEl = document.getElementById('searchDrawer');
     const btnToggleSearchEl = document.getElementById('btnToggleSearch');
     const globalSearchEl = document.getElementById('globalSearch');
@@ -1468,11 +1482,38 @@
     function setSearchDrawer(open, focusInput = false) {
       searchDrawerEl.classList.toggle('open', open);
       btnToggleSearchEl.setAttribute('aria-expanded', open ? 'true' : 'false');
-      if (open && focusInput) {
-        setTimeout(() => globalSearchEl.focus(), 30);
+      if (open) {
+        appHeaderEl.classList.remove('mobile-header-hidden');
+        if (focusInput) setTimeout(() => globalSearchEl.focus(), 30);
+        renderGlobalSearch();
       }
-      if (open) renderGlobalSearch();
     }
+
+    // Ocultar header y botones en celular al deslizar; reaparecen al volver al tope
+    let scrollTicking = false;
+    function updateMobileHeaderVisibility() {
+      scrollTicking = false;
+      const isMobile = window.innerWidth <= 640;
+      const y = window.scrollY || window.pageYOffset || 0;
+      if (!isMobile || y <= 12) {
+        appHeaderEl.classList.remove('mobile-header-hidden');
+      } else {
+        appHeaderEl.classList.add('mobile-header-hidden');
+        if (searchDrawerEl.classList.contains('open')) {
+          setSearchDrawer(false);
+        }
+      }
+    }
+
+    function onScrollOrResize() {
+      if (!scrollTicking) {
+        scrollTicking = true;
+        window.requestAnimationFrame(updateMobileHeaderVisibility);
+      }
+    }
+
+    window.addEventListener('scroll', onScrollOrResize, { passive: true });
+    window.addEventListener('resize', onScrollOrResize, { passive: true });
 
     btnToggleSearchEl.addEventListener('click', () => {
       const isOpen = searchDrawerEl.classList.contains('open');
@@ -2514,6 +2555,7 @@
     applyTheme(db.theme || 'dark');
     renderAll();
     resetMantForm();
+    updateMobileHeaderVisibility();
     initSeedIfNeeded();
   </script>
 </body>
