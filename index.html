@@ -38,7 +38,7 @@
       --shadow: 0 6px 18px rgba(34, 48, 66, 0.08);
     }
 
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -295,7 +295,7 @@
     }
 
     /* Tables */
-    .table-wrap { overflow-x: auto; }
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
     table {
       width: 100%;
       border-collapse: collapse;
@@ -477,6 +477,121 @@
       font-weight: 600;
     }
 
+    /* === OPTIMIZACIÓN MÓVIL (<= 640px) === */
+    @media (max-width: 640px) {
+      html, body {
+        max-width: 100%;
+        overflow-x: hidden;
+      }
+
+      /* Header más compacto y sin tapar pantalla al hacer scroll */
+      .app-header {
+        position: static;
+        padding: 12px 14px;
+        gap: 10px;
+      }
+      .brand h1 { font-size: 1rem; }
+      .brand p { font-size: 0.72rem; }
+      .header-actions {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .header-actions .btn {
+        justify-content: center;
+        padding: 8px 6px;
+        font-size: 0.76rem;
+        min-height: 40px;
+      }
+
+      .container {
+        padding: 12px 10px 28px;
+      }
+
+      /* Pestañas en una sola fila deslizable */
+      .tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 4px;
+        margin-bottom: 12px;
+      }
+      .tab-btn {
+        flex: 0 0 auto;
+        white-space: nowrap;
+        padding: 9px 13px;
+        font-size: 0.82rem;
+      }
+
+      /* KPIs y resumen del mes en 2x2 para ahorrar scroll */
+      .kpi-grid,
+      .month-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .kpi,
+      .month-stat {
+        padding: 10px 12px;
+      }
+      .kpi-value { font-size: 1.25rem; }
+      .month-stat .val { font-size: 1.05rem; }
+
+      /* Ergonomía táctil y evitar zoom automático en iOS */
+      input, select, textarea {
+        font-size: 16px;
+        min-height: 42px;
+      }
+      .check-item {
+        padding: 6px 0;
+        font-size: 0.9rem;
+      }
+      .check-item input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+      }
+
+      /* Filtros a ancho completo */
+      .filter-bar input,
+      .filter-bar select,
+      .filter-bar .btn,
+      #selectCatalogoPrecio {
+        width: 100% !important;
+        max-width: none !important;
+        min-width: 0 !important;
+      }
+
+      /* Caja de totales a ancho completo */
+      .totals-box {
+        max-width: 100%;
+        margin-left: 0;
+      }
+
+      /* Botones de acción en tablas con espacio para no tocar por error */
+      td .btn-sm {
+        min-height: 36px;
+        margin: 2px 2px 2px 0;
+      }
+      td[style*="white-space:nowrap"] {
+        white-space: normal !important;
+        min-width: 140px;
+      }
+
+      /* Modal PDF legible en pantalla móvil */
+      .modal-content {
+        padding: 12px;
+      }
+      .print-grid {
+        grid-template-columns: 1fr;
+      }
+      .print-header {
+        flex-direction: column;
+      }
+      .print-header > div:last-child {
+        text-align: left !important;
+      }
+    }
+
     /* Impresión siempre en modo claro y limpio */
     @media print {
       body, html {
@@ -564,6 +679,14 @@
 
       <div class="card">
         <div class="card-title">
+          <span>🔎 Buscador Global</span>
+        </div>
+        <input type="text" id="globalSearch" placeholder="Buscar por patente (ej. PTJF76), nombre de cliente, RUT, teléfono o modelo..." />
+        <div id="globalSearchResults" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
           <span>📅 Resumen Mensual y Filtro por Mes</span>
           <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
             <select id="filtroMesDashboard" style="width:auto; min-width:190px; padding:6px 10px; font-size:0.84rem;">
@@ -629,14 +752,6 @@
             <tbody id="tbodyAlertas"></tbody>
           </table>
         </div>
-      </div>
-
-      <div class="card">
-        <div class="card-title">
-          <span>🔎 Buscador Global</span>
-        </div>
-        <input type="text" id="globalSearch" placeholder="Buscar por patente (ej. PTJF76), nombre de cliente, RUT, teléfono o modelo..." />
-        <div id="globalSearchResults" style="margin-top:12px;"></div>
       </div>
     </section>
 
@@ -1708,7 +1823,7 @@
             <td>${esc(c.telefono || '-')}</td>
             <td>${esc(c.email || '-')}</td>
             <td><span class="badge">${nVeh}</span></td>
-            <td>
+            <td style="white-space:nowrap;">
               <button class="btn btn-sm" onclick="editCliente('${esc(c.id)}')">Editar</button>
               <button class="btn btn-sm btn-danger" onclick="delCliente('${esc(c.id)}')">Borrar</button>
             </td>
@@ -1726,7 +1841,7 @@
             <td>${esc(v.vin || '-')}</td>
             <td>${esc(c ? c.nombre : '-')}</td>
             <td>${(Number(v.km) || 0).toLocaleString('es-CL')} km</td>
-            <td>
+            <td style="white-space:nowrap;">
               <button class="btn btn-sm" onclick="editVehiculo('${esc(v.id)}')">Editar</button>
               <button class="btn btn-sm btn-danger" onclick="delVehiculo('${esc(v.id)}')">Borrar</button>
             </td>
@@ -2047,28 +2162,30 @@
           ${m.comentarios ? `<p style="margin:6px 0 0; font-size:0.85rem;"><strong>Comentarios técnicos:</strong> ${esc(m.comentarios)}</p>` : ''}
         </div>
 
-        <table style="margin-bottom:10px;">
-          <thead>
-            <tr>
-              <th>Categoría</th>
-              <th>Descripción</th>
-              <th class="text-right">Cant.</th>
-              <th class="text-right">Unitario</th>
-              <th class="text-right">Subtotal</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${(m.items || []).map(it => `
+        <div class="table-wrap">
+          <table style="margin-bottom:10px;">
+            <thead>
               <tr>
-                <td>${esc(it.categoria)}</td>
-                <td>${esc(it.descripcion)}</td>
-                <td class="text-right">${esc(it.cantidad)}</td>
-                <td class="text-right">${clp(it.precio)}</td>
-                <td class="text-right">${clp(it.cantidad * it.precio)}</td>
+                <th>Categoría</th>
+                <th>Descripción</th>
+                <th class="text-right">Cant.</th>
+                <th class="text-right">Unitario</th>
+                <th class="text-right">Subtotal</th>
               </tr>
-            `).join('')}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              ${(m.items || []).map(it => `
+                <tr>
+                  <td>${esc(it.categoria)}</td>
+                  <td>${esc(it.descripcion)}</td>
+                  <td class="text-right">${esc(it.cantidad)}</td>
+                  <td class="text-right">${clp(it.precio)}</td>
+                  <td class="text-right">${clp(it.cantidad * it.precio)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
 
         <div style="text-align:right; font-size:0.9rem;">
           Subtotal: ${clp(subtotal)}<br/>
