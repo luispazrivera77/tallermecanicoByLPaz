@@ -1,1531 +1,1539 @@
 <!DOCTYPE html>
-<html lang="es-CL" class="dark">
+<html lang="es" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TallerPro Chile — Control de Mantenciones Automotrices</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <!-- Font Awesome Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
-          colors: {
-            brand: {
-              50: '#eef6ff',
-              100: '#d9eaff',
-              200: '#bcdbff',
-              500: '#3b82f6',
-              600: '#2563eb',
-              700: '#1d4ed8',
-            }
-          }
-        }
-      }
-    };
-  </script>
-
+  <title>Mi Taller Mecánico — Control de Mantenciones</title>
   <style>
     :root {
-      --bg-app: #f4f6f9;
-      --bg-card: #ffffff;
-      --bg-subtle: #eef2f6;
-      --text-main: #1e293b;
-      --text-muted: #64748b;
-      --border-soft: #e2e8f0;
+      --bg: #0f1318;
+      --bg-elev: #171c24;
+      --bg-card: #1d242e;
+      --bg-soft: #252e3b;
+      --text: #e8eef5;
+      --text-muted: #9aa7b8;
+      --border: #2f3a4a;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --radius: 12px;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     }
-    html.dark {
-      --bg-app: #0f172a;
-      --bg-card: #1e293b;
-      --bg-subtle: #0b1220;
-      --text-main: #f1f5f9;
-      --text-muted: #94a3b8;
-      --border-soft: #334155;
-    }
-    body {
-      background-color: var(--bg-app);
-      color: var(--text-main);
-      font-family: 'Inter', system-ui, sans-serif;
-      transition: background-color 0.2s ease, color 0.2s ease;
-    }
-    .surface-card {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-soft);
-    }
-    .surface-subtle {
-      background-color: var(--bg-subtle);
-      border: 1px solid var(--border-soft);
-    }
-    .input-field {
-      background-color: var(--bg-subtle);
-      border: 1px solid var(--border-soft);
-      color: var(--text-main);
-    }
-    .input-field:focus {
-      outline: none;
-      border-color: #3b82f6;
-      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
-    }
-    /* Scrollbar sutil */
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #64748b66; border-radius: 999px; }
 
-    /* Estilos de impresión / PDF: fuerza modo claro limpio */
+    html[data-theme="light"] {
+      --bg: #eef2f6;
+      --bg-elev: #f7f9fc;
+      --bg-card: #ffffff;
+      --bg-soft: #e6ecf4;
+      --text: #223042;
+      --text-muted: #5d6e82;
+      --border: #d4dee9;
+      --accent: #2f6db8;
+      --accent-hover: #255896;
+      --ok: #1f8a4c;
+      --warn: #b77409;
+      --danger: #c63636;
+      --shadow: 0 6px 18px rgba(34, 48, 66, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    /* Header con textura sutil de plancha diamantada en modo oscuro */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      background-color: var(--bg-elev);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    html[data-theme="dark"] .app-header {
+      background-image:
+        linear-gradient(135deg, rgba(255,255,255,0.035) 25%, transparent 25%),
+        linear-gradient(225deg, rgba(255,255,255,0.035) 25%, transparent 25%),
+        linear-gradient(45deg, rgba(255,255,255,0.025) 25%, transparent 25%),
+        linear-gradient(315deg, rgba(255,255,255,0.025) 25%, #151a22 25%);
+      background-position: 12px 0, 12px 0, 0 0, 0 0;
+      background-size: 24px 24px;
+      background-repeat: repeat;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), #1e40af);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      font-weight: 700;
+      box-shadow: var(--shadow);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 18px 16px 40px;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      padding: 9px 15px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+      transition: all 0.15s;
+    }
+    .tab-btn:hover { color: var(--text); border-color: var(--accent); }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .card-title {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label { font-size: 0.8rem; color: var(--text-muted); }
+    .kpi-value { font-size: 1.55rem; font-weight: 700; margin-top: 4px; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 10px;
+    }
+
+    /* Forms */
+    label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+    textarea { min-height: 70px; resize: vertical; }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid var(--accent);
+      border-color: transparent;
+    }
+
+    /* Buttons */
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+      text-decoration: none;
+    }
+    .btn:hover { filter: brightness(1.08); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+    .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .btn-sm { padding: 5px 9px; font-size: 0.78rem; }
+
+    /* Checklist 31 repuestos */
+    .checklist-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .check-cat {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .check-cat h4 {
+      margin: 0 0 8px;
+      font-size: 0.82rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      margin-bottom: 5px;
+      cursor: pointer;
+      color: var(--text);
+      font-weight: 400;
+    }
+    .check-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+    th {
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      background: var(--bg-elev);
+    }
+    .text-right { text-align: right; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: var(--bg-soft);
+      color: var(--text);
+    }
+    .badge-ok { background: rgba(34,197,94,0.18); color: var(--ok); }
+    .badge-warn { background: rgba(245,158,11,0.2); color: var(--warn); }
+    .badge-danger { background: rgba(239,68,68,0.2); color: var(--danger); }
+
+    .totals-box {
+      max-width: 380px;
+      margin-left: auto;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-top: 12px;
+    }
+    .totals-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 0;
+      font-size: 0.9rem;
+    }
+    .totals-row.grand {
+      border-top: 1px solid var(--border);
+      margin-top: 6px;
+      padding-top: 8px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--ok);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: all 0.25s;
+      z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Modal Ficha Imprimible */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 90;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-content {
+      background: var(--bg-card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      max-width: 820px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .print-sheet {
+      background: #ffffff;
+      color: #1a2230;
+      border: 1px solid #cfd8e3;
+      border-radius: 8px;
+      padding: 20px;
+    }
+    .print-sheet h2, .print-sheet h3, .print-sheet h4 { margin: 0 0 6px; color: #1a2230; }
+    .print-sheet table th { background: #edf2f7; color: #334155; }
+    .print-sheet table th, .print-sheet table td { border-bottom: 1px solid #cbd5e1; color: #1a2230; }
+    .print-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 2px solid #1e3a8a;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      gap: 12px;
+    }
+    .print-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+      font-size: 0.86rem;
+    }
+    .print-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 4px;
+    }
+    .chip {
+      font-size: 0.76rem;
+      background: #e8f0fe;
+      color: #1e3a8a;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    /* Impresión siempre en modo claro y limpio */
     @media print {
-      body, html, html.dark {
+      body, html {
         background: #ffffff !important;
-        color: #111827 !important;
+        color: #1a2230 !important;
       }
-      .no-print { display: none !important; }
-      #print-area {
-        display: block !important;
+      .app-header, .tabs, .container, .no-print, .toast {
+        display: none !important;
+      }
+      .modal-backdrop {
         position: static !important;
-        width: 100% !important;
-        background: #ffffff !important;
-        color: #111827 !important;
+        background: transparent !important;
+        display: block !important;
         padding: 0 !important;
-        margin: 0 !important;
       }
-      #print-area * {
-        color: #111827 !important;
-        border-color: #d1d5db !important;
+      .modal-content {
+        border: none !important;
+        box-shadow: none !important;
+        max-width: 100% !important;
+        max-height: none !important;
+        padding: 0 !important;
+        background: #ffffff !important;
       }
-      @page {
-        size: auto;
-        margin: 12mm;
+      .print-sheet {
+        border: none !important;
+        padding: 0 !important;
       }
     }
-    #print-area { display: none; }
   </style>
 </head>
-<body class="min-h-screen antialiased">
+<body>
 
-  <!-- Barra Superior -->
-  <header class="no-print sticky top-0 z-30 surface-card backdrop-blur bg-opacity-95 border-b">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-      <!-- Marca / Nombre Taller -->
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
-          <i class="fa-solid fa-wrench text-lg"></i>
-        </div>
-        <div class="min-w-0">
-          <h1 id="header-workshop-name" class="font-bold text-base sm:text-lg leading-tight truncate">TallerPro Chile</h1>
-          <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Control de Mantenciones y Presupuestos</p>
-        </div>
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-icon">🔧</div>
+      <div>
+        <h1 id="headerWorkshopName">MI TALLER MECÁNICO</h1>
+        <p id="headerWorkshopSub">Control de Mantenciones, Repuestos y Presupuestos</p>
       </div>
-
-      <!-- Acciones Rápidas -->
-      <div class="flex items-center gap-2 shrink-0">
-        <button onclick="openSettingsModal()" title="Configuración del Taller" class="px-3 py-2 rounded-xl surface-subtle hover:opacity-80 text-sm font-medium flex items-center gap-2 transition">
-          <i class="fa-solid fa-gear"></i>
-          <span class="hidden md:inline">Taller</span>
-        </button>
-        <button onclick="exportBackup()" title="Exportar Respaldo JSON" class="px-3 py-2 rounded-xl surface-subtle hover:opacity-80 text-sm font-medium flex items-center gap-2 transition">
-          <i class="fa-solid fa-download"></i>
-          <span class="hidden lg:inline">Respaldar</span>
-        </button>
-        <label title="Importar Respaldo JSON" class="cursor-pointer px-3 py-2 rounded-xl surface-subtle hover:opacity-80 text-sm font-medium flex items-center gap-2 transition">
-          <i class="fa-solid fa-upload"></i>
-          <span class="hidden lg:inline">Importar</span>
-          <input type="file" accept=".json" onchange="importBackup(event)" class="hidden" />
-        </label>
-        <button onclick="toggleTheme()" id="theme-btn" title="Cambiar Tema Claro/Oscuro" class="w-10 h-10 rounded-xl surface-subtle hover:opacity-80 flex items-center justify-center transition">
-          <i class="fa-solid fa-sun text-amber-400"></i>
-        </button>
-      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-sm" id="btnToggleTheme">☀️ Modo Claro</button>
+      <button class="btn btn-sm" id="btnExportJson">⬇ Exportar JSON</button>
+      <label class="btn btn-sm" style="margin:0;">
+        ⬆ Importar JSON
+        <input type="file" id="inputImportJson" accept=".json" hidden />
+      </label>
     </div>
   </header>
 
-  <!-- Contenido Principal -->
-  <main class="no-print max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-
-    <!-- Buscador Global + Botón Nueva Mantención -->
-    <div class="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
-      <div class="relative flex-1 max-w-2xl">
-        <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
-        <input
-          id="global-search"
-          type="text"
-          oninput="renderCurrentTab()"
-          placeholder="Buscar por patente (ej: ABCD-12), cliente, RUT o teléfono..."
-          class="w-full pl-11 pr-10 py-3 rounded-2xl input-field text-sm shadow-sm"
-        />
-        <button onclick="clearGlobalSearch()" id="clear-search-btn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 px-2">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-      <div class="flex flex-wrap gap-2">
-        <button onclick="openClientModal()" class="flex-1 md:flex-none px-4 py-3 rounded-2xl surface-card hover:opacity-90 font-semibold text-sm flex items-center justify-center gap-2 transition shadow-sm">
-          <i class="fa-solid fa-user-plus text-emerald-500"></i> Cliente
-        </button>
-        <button onclick="openVehicleModal()" class="flex-1 md:flex-none px-4 py-3 rounded-2xl surface-card hover:opacity-90 font-semibold text-sm flex items-center justify-center gap-2 transition shadow-sm">
-          <i class="fa-solid fa-car-side text-sky-500"></i> Vehículo
-        </button>
-        <button onclick="openMaintenanceModal()" class="w-full md:w-auto px-5 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm flex items-center justify-center gap-2 transition shadow-sm">
-          <i class="fa-solid fa-plus"></i> Nueva Mantención / Presupuesto
-        </button>
-      </div>
-    </div>
-
-    <!-- Navegación por Pestañas -->
-    <nav class="flex gap-2 overflow-x-auto pb-1">
-      <button data-tab="dashboard" onclick="switchTab('dashboard')" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap flex items-center gap-2 transition">
-        <i class="fa-solid fa-chart-pie"></i> Resumen y Alertas
-      </button>
-      <button data-tab="maintenances" onclick="switchTab('maintenances')" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap flex items-center gap-2 transition">
-        <i class="fa-solid fa-screwdriver-wrench"></i> Mantenciones y Presupuestos
-      </button>
-      <button data-tab="vehicles" onclick="switchTab('vehicles')" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap flex items-center gap-2 transition">
-        <i class="fa-solid fa-car"></i> Vehículos
-      </button>
-      <button data-tab="clients" onclick="switchTab('clients')" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap flex items-center gap-2 transition">
-        <i class="fa-solid fa-users"></i> Clientes
-      </button>
+  <main class="container">
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="dashboard">📊 Resumen y Alertas</button>
+      <button class="tab-btn" data-tab="clientes">👥 Clientes y Vehículos</button>
+      <button class="tab-btn" data-tab="mantenciones">🛠 Mantenciones / Presupuestos</button>
+      <button class="tab-btn" data-tab="config">⚙ Configuración del Taller</button>
     </nav>
 
-    <!-- Vistas -->
-    <section id="tab-dashboard" class="space-y-6"></section>
-    <section id="tab-maintenances" class="hidden space-y-4"></section>
-    <section id="tab-vehicles" class="hidden space-y-4"></section>
-    <section id="tab-clients" class="hidden space-y-4"></section>
+    <!-- PANEL DASHBOARD -->
+    <section id="panel-dashboard" class="panel active">
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">Clientes Registrados</div>
+          <div class="kpi-value" id="kpiClientes">0</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Vehículos Registrados</div>
+          <div class="kpi-value" id="kpiVehiculos">0</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Mantenciones Realizadas</div>
+          <div class="kpi-value" id="kpiMantenciones">0</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Total Acumulado (CLP)</div>
+          <div class="kpi-value" id="kpiTotal">$0</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🔔 Alertas de Próxima Mantención</span>
+          <span class="badge" id="alertCount">0</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Cliente</th>
+                <th>Vehículo / Patente</th>
+                <th>Último Km</th>
+                <th>Próximo Cambio</th>
+                <th>Estado</th>
+                <th>Acción</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyAlertas"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🔎 Buscador Global</span>
+        </div>
+        <input type="text" id="globalSearch" placeholder="Buscar por patente (ej. PTJF76), nombre de cliente, RUT, teléfono o modelo..." />
+        <div id="globalSearchResults" style="margin-top:12px;"></div>
+      </div>
+    </section>
+
+    <!-- PANEL CLIENTES Y VEHICULOS -->
+    <section id="panel-clientes" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span>👤 Nuevo / Editar Cliente</span></div>
+          <form id="formCliente">
+            <input type="hidden" id="cliId" />
+            <div class="grid-2">
+              <div>
+                <label>Nombre / Razón Social *</label>
+                <input type="text" id="cliNombre" required placeholder="Ej. INGEMED" />
+              </div>
+              <div>
+                <label>RUT (opcional)</label>
+                <input type="text" id="cliRut" placeholder="Ej. 12.345.678-9" />
+              </div>
+              <div>
+                <label>Teléfono / WhatsApp</label>
+                <input type="text" id="cliTelefono" placeholder="Ej. +56912345678" />
+              </div>
+              <div>
+                <label>Email</label>
+                <input type="email" id="cliEmail" placeholder="cliente@correo.cl" />
+              </div>
+            </div>
+            <div style="margin-top:10px;">
+              <label>Dirección / Ciudad</label>
+              <input type="text" id="cliDireccion" placeholder="Ej. Av. Principal 123, La Serena" />
+            </div>
+            <div style="margin-top:12px; display:flex; gap:8px;">
+              <button type="submit" class="btn btn-primary">💾 Guardar Cliente</button>
+              <button type="button" class="btn" id="btnCancelCli">Limpiar</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>🚗 Nuevo / Editar Vehículo</span></div>
+          <form id="formVehiculo">
+            <input type="hidden" id="vehId" />
+            <div class="grid-2">
+              <div>
+                <label>Cliente Propietario *</label>
+                <select id="vehClienteId" required></select>
+              </div>
+              <div>
+                <label>Patente *</label>
+                <input type="text" id="vehPatente" required placeholder="Ej. PTJF76" style="text-transform:uppercase;" />
+              </div>
+              <div>
+                <label>Marca *</label>
+                <input list="listaMarcas" id="vehMarca" required placeholder="Selecciona o escribe..." />
+                <datalist id="listaMarcas"></datalist>
+              </div>
+              <div>
+                <label>Modelo *</label>
+                <input list="listaModelos" id="vehModelo" required placeholder="Ej. Colorado" />
+                <datalist id="listaModelos"></datalist>
+              </div>
+              <div>
+                <label>Año</label>
+                <input type="number" id="vehAnio" min="1970" max="2030" placeholder="Ej. 2022" />
+              </div>
+              <div>
+                <label>Combustible</label>
+                <select id="vehCombustible">
+                  <option value="Diésel">Diésel</option>
+                  <option value="Bencina">Bencina</option>
+                  <option value="Híbrido">Híbrido</option>
+                  <option value="Eléctrico">Eléctrico</option>
+                </select>
+              </div>
+              <div>
+                <label>Kilometraje Actual</label>
+                <input type="number" id="vehKm" min="0" placeholder="Ej. 90848" />
+              </div>
+              <div>
+                <label>VIN / N° de Chasis</label>
+                <input type="text" id="vehVin" placeholder="Opcional (17 caracteres)" style="text-transform:uppercase;" />
+              </div>
+            </div>
+            <div style="margin-top:12px; display:flex; gap:8px;">
+              <button type="submit" class="btn btn-primary">💾 Guardar Vehículo</button>
+              <button type="button" class="btn" id="btnCancelVeh">Limpiar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>📋 Lista de Clientes</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nombre / Razón Social</th>
+                <th>RUT</th>
+                <th>Teléfono</th>
+                <th>Email</th>
+                <th>Vehículos</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyClientes"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>🚘 Lista de Vehículos</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Patente</th>
+                <th>Vehículo</th>
+                <th>VIN / Chasis</th>
+                <th>Cliente</th>
+                <th>Km Actual</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyVehiculos"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL MANTENCIONES -->
+    <section id="panel-mantenciones" class="panel">
+      <div class="card">
+        <div class="card-title">
+          <span>🛠 Registrar Mantención / Presupuesto</span>
+          <button class="btn btn-sm" id="btnNuevaMant">Limpiar Formulario</button>
+        </div>
+        <form id="formMant">
+          <input type="hidden" id="mantId" />
+          <div class="grid-4">
+            <div>
+              <label>Vehículo *</label>
+              <select id="mantVehiculoId" required></select>
+            </div>
+            <div>
+              <label>Fecha *</label>
+              <input type="date" id="mantFecha" required />
+            </div>
+            <div>
+              <label>Kilometraje Ingreso *</label>
+              <input type="number" id="mantKm" required min="0" placeholder="Ej. 90848" />
+            </div>
+            <div>
+              <label>Próximo Cambio (Km)</label>
+              <input type="number" id="mantProximoKm" min="0" placeholder="Auto +10.000 km" />
+            </div>
+          </div>
+
+          <div style="margin-top:14px;">
+            <label style="font-size:0.86rem; color:var(--text);">✅ Checklist Rápida de Repuestos y Trabajos (31 ítems habituales)</label>
+            <div class="checklist-grid" id="checklistContainer"></div>
+          </div>
+
+          <div class="grid-2" style="margin-top:12px;">
+            <div>
+              <label>Otros Repuestos / Detalle del Trabajo</label>
+              <textarea id="mantOtros" placeholder="Ej. Cambio luz baja izquierda, revisión frenos, lubricar corredera vidrio conductor..."></textarea>
+            </div>
+            <div>
+              <label>Comentarios / Observaciones Técnicas</label>
+              <textarea id="mantComentarios" placeholder="Ej. Seguros ampolletas en mal estado, gomas resecas..."></textarea>
+            </div>
+          </div>
+
+          <div style="margin-top:16px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+              <label style="margin:0; font-size:0.86rem; color:var(--text);">💰 Detalle de Materiales, Piezas, Repuestos y Mano de Obra (CLP)</label>
+              <button type="button" class="btn btn-sm btn-primary" id="btnAddItem">+ Agregar Fila</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:180px;">Categoría</th>
+                    <th>Descripción</th>
+                    <th style="width:90px;">Cant.</th>
+                    <th style="width:130px;">Valor Unit. ($)</th>
+                    <th style="width:120px;" class="text-right">Subtotal</th>
+                    <th style="width:50px;"></th>
+                  </tr>
+                </thead>
+                <tbody id="tbodyItems"></tbody>
+              </table>
+            </div>
+
+            <div class="totals-box">
+              <div class="totals-row">
+                <span>Subtotal</span>
+                <strong id="totSubtotal">$0</strong>
+              </div>
+              <div class="totals-row">
+                <span>Descuento ($)</span>
+                <input type="number" id="mantDescuento" value="0" min="0" style="width:120px; text-align:right; padding:4px 8px;" />
+              </div>
+              <div class="totals-row">
+                <label style="margin:0; display:flex; align-items:center; gap:6px; cursor:pointer; font-weight:400; color:var(--text);">
+                  <input type="checkbox" id="mantIncluirIva" style="width:auto;" />
+                  Sumar IVA informativo (19%)
+                </label>
+                <span id="totIva">$0</span>
+              </div>
+              <div class="totals-row grand">
+                <span>TOTAL CLIENTE</span>
+                <span id="totFinal">$0</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary">💾 Guardar Mantención / Presupuesto</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>📚 Historial de Mantenciones y Presupuestos</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Cliente</th>
+                <th>Vehículo / Patente</th>
+                <th>Km</th>
+                <th>Repuestos / Trabajos</th>
+                <th class="text-right">Total</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyMantenciones"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL CONFIGURACION -->
+    <section id="panel-config" class="panel">
+      <div class="card" style="max-width:680px;">
+        <div class="card-title"><span>⚙ Datos del Taller (para PDF y WhatsApp)</span></div>
+        <form id="formConfig">
+          <div class="grid-2">
+            <div>
+              <label>Nombre del Taller</label>
+              <input type="text" id="cfgNombre" placeholder="Ej. Mi Taller Mecánico" />
+            </div>
+            <div>
+              <label>Teléfono / WhatsApp del Taller</label>
+              <input type="text" id="cfgTelefono" placeholder="Ej. +56 9 4152 4196" />
+            </div>
+            <div>
+              <label>Email</label>
+              <input type="email" id="cfgEmail" placeholder="contacto@mitaller.cl" />
+            </div>
+            <div>
+              <label>Dirección / Ciudad</label>
+              <input type="text" id="cfgDireccion" placeholder="Ej. La Serena, Coquimbo" />
+            </div>
+          </div>
+          <div style="margin-top:12px;">
+            <button type="submit" class="btn btn-primary">💾 Guardar Configuración</button>
+          </div>
+        </form>
+      </div>
+    </section>
   </main>
 
-  <!-- Área Exclusiva de Impresión / PDF -->
-  <div id="print-area"></div>
-
-  <!-- MODAL: CLIENTE -->
-  <div id="modal-client" class="no-print fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="surface-card rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
-      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
-        <h3 id="modal-client-title" class="font-bold text-lg">Nuevo Cliente</h3>
-        <button onclick="closeModal('modal-client')" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"><i class="fa-solid fa-xmark text-xl"></i></button>
+  <!-- MODAL FICHA IMPRIMIBLE -->
+  <div class="modal-backdrop" id="modalPrint">
+    <div class="modal-content">
+      <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px; flex-wrap:wrap;">
+        <strong>Vista Previa de Ficha / Presupuesto</strong>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-primary btn-sm" id="btnPrintNow">🖨 Imprimir / Guardar PDF</button>
+          <button class="btn btn-sm" id="btnCloseModal">✕ Cerrar</button>
+        </div>
       </div>
-      <form id="form-client" onsubmit="saveClient(event)" class="p-6 space-y-4">
-        <input type="hidden" id="client-id" />
-        <div>
-          <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Nombre / Razón Social *</label>
-          <input id="client-name" type="text" required placeholder="Ej: Juan Pérez Morales" class="w-full px-3.5 py-2.5 rounded-xl input-field text-sm" />
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">RUT (Opcional)</label>
-            <input id="client-rut" type="text" placeholder="12.345.678-9" class="w-full px-3.5 py-2.5 rounded-xl input-field text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Teléfono / WhatsApp *</label>
-            <input id="client-phone" type="tel" required placeholder="+56 9 8765 4321" class="w-full px-3.5 py-2.5 rounded-xl input-field text-sm" />
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Correo Electrónico</label>
-          <input id="client-email" type="email" placeholder="cliente@correo.cl" class="w-full px-3.5 py-2.5 rounded-xl input-field text-sm" />
-        </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('modal-client')" class="px-4 py-2.5 rounded-xl surface-subtle text-sm font-medium">Cancelar</button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold">Guardar Cliente</button>
-        </div>
-      </form>
+      <div class="print-sheet" id="printArea"></div>
     </div>
   </div>
 
-  <!-- MODAL: VEHÍCULO -->
-  <div id="modal-vehicle" class="no-print fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="surface-card rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
-      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between shrink-0">
-        <h3 id="modal-vehicle-title" class="font-bold text-lg">Nuevo Vehículo</h3>
-        <button onclick="closeModal('modal-vehicle')" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"><i class="fa-solid fa-xmark text-xl"></i></button>
-      </div>
-      <form id="form-vehicle" onsubmit="saveVehicle(event)" class="p-6 space-y-4 overflow-y-auto">
-        <input type="hidden" id="vehicle-id" />
-        <div>
-          <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Propietario (Cliente) *</label>
-          <select id="vehicle-client-id" required class="w-full px-3.5 py-2.5 rounded-xl input-field text-sm"></select>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Patente (Chile) *</label>
-            <input id="vehicle-plate" type="text" required placeholder="ABCD-12" class="w-full px-3.5 py-2.5 rounded-xl input-field text-sm uppercase font-mono font-bold tracking-wider" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Kilometraje Actual *</label>
-            <input id="vehicle-km" type="number" min="0" required placeholder="85000" class="w-full px-3.5 py-2.5 rounded-xl input-field text-sm" />
-          </div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Marca *</label>
-            <input id="vehicle-brand" list="brands-datalist" oninput="updateModelsDatalist()" required placeholder="Ej: Toyota" class="w-full px-3.5 py-2.5 rounded-xl input-field text-sm" />
-            <datalist id="brands-datalist"></datalist>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Modelo *</label>
-            <input id="vehicle-model" list="models-datalist" required placeholder="Ej: Hilux" class="w-full px-3.5 py-2.5 rounded-xl input-field text-sm" />
-            <datalist id="models-datalist"></datalist>
-          </div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div>
-            <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Año</label>
-            <input id="vehicle-year" type="number" min="1960" max="2030" placeholder="2021" class="w-full px-3.5 py-2.5 rounded-xl input-field text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Motor / Cilindrada</label>
-            <input id="vehicle-engine" type="text" placeholder="Ej: 2.4 Turbo" class="w-full px-3.5 py-2.5 rounded-xl input-field text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Combustible</label>
-            <select id="vehicle-fuel" class="w-full px-3.5 py-2.5 rounded-xl input-field text-sm">
-              <option value="Bencina">Bencina</option>
-              <option value="Diésel">Diésel</option>
-              <option value="Híbrido">Híbrido</option>
-              <option value="Eléctrico">Eléctrico</option>
-              <option value="Gas (GLP/GNC)">Gas (GLP/GNC)</option>
-            </select>
-          </div>
-        </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('modal-vehicle')" class="px-4 py-2.5 rounded-xl surface-subtle text-sm font-medium">Cancelar</button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold">Guardar Vehículo</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL: MANTENCIÓN / PRESUPUESTO AL CLIENTE -->
-  <div id="modal-maintenance" class="no-print fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
-    <div class="surface-card rounded-2xl w-full max-w-4xl shadow-2xl overflow-hidden max-h-[94vh] flex flex-col">
-      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between shrink-0">
-        <div>
-          <h3 id="modal-maintenance-title" class="font-bold text-lg">Nueva Mantención / Presupuesto</h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Detalle de materiales, piezas, equipos, repuestos y mano de obra</p>
-        </div>
-        <button onclick="closeModal('modal-maintenance')" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"><i class="fa-solid fa-xmark text-xl"></i></button>
-      </div>
-
-      <form id="form-maintenance" onsubmit="saveMaintenance(event)" class="p-4 sm:p-6 space-y-5 overflow-y-auto">
-        <input type="hidden" id="maint-id" />
-
-        <!-- Datos generales -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="md:col-span-2">
-            <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Vehículo (Patente — Cliente) *</label>
-            <select id="maint-vehicle-id" required onchange="onSelectMaintVehicle()" class="w-full px-3.5 py-2.5 rounded-xl input-field text-sm"></select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Estado</label>
-            <select id="maint-status" class="w-full px-3.5 py-2.5 rounded-xl input-field text-sm font-medium">
-              <option value="Realizada">Mantención Realizada</option>
-              <option value="Presupuesto">Presupuesto / Cotización</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div>
-            <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Fecha *</label>
-            <input id="maint-date" type="date" required onchange="calcNextDate()" class="w-full px-3 py-2 rounded-xl input-field text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">KM Ingreso *</label>
-            <input id="maint-km" type="number" min="0" required oninput="calcNextKm()" class="w-full px-3 py-2 rounded-xl input-field text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Próx. Cambio (KM)</label>
-            <input id="maint-next-km" type="number" min="0" class="w-full px-3 py-2 rounded-xl input-field text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Próx. Fecha Est.</label>
-            <input id="maint-next-date" type="date" class="w-full px-3 py-2 rounded-xl input-field text-sm" />
-          </div>
-        </div>
-
-        <!-- Selección Rápida de Servicios Habituales -->
-        <div class="surface-subtle rounded-2xl p-4 space-y-2.5">
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <span class="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-              <i class="fa-solid fa-bolt text-amber-400 mr-1"></i> Agregar Rápido (Servicios Habituales en Chile)
-            </span>
-            <input id="quick-service-filter" type="text" oninput="renderQuickServices()" placeholder="Filtrar servicio..." class="px-3 py-1 rounded-lg input-field text-xs w-44" />
-          </div>
-          <div id="quick-services-container" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto pr-1"></div>
-        </div>
-
-        <!-- Tabla de Detalle Valorizado -->
-        <div class="space-y-3">
-          <div class="flex items-center justify-between">
-            <h4 class="font-bold text-sm flex items-center gap-2">
-              <i class="fa-solid fa-list-check text-blue-500"></i>
-              Detalle de Materiales, Repuestos, Piezas, Equipos y Mano de Obra
-            </h4>
-            <button type="button" onclick="addMaintItemRow()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 transition">
-              <i class="fa-solid fa-plus"></i> Agregar Ítem
-            </button>
-          </div>
-
-          <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
-            <table class="w-full text-sm">
-              <thead class="surface-subtle text-xs uppercase text-slate-500 dark:text-slate-400">
-                <tr>
-                  <th class="text-left p-2.5 w-36">Categoría</th>
-                  <th class="text-left p-2.5 min-w-[200px]">Descripción</th>
-                  <th class="text-center p-2.5 w-20">Cant.</th>
-                  <th class="text-right p-2.5 w-32">Valor Unit. ($)</th>
-                  <th class="text-right p-2.5 w-28">Subtotal</th>
-                  <th class="p-2.5 w-10"></th>
-                </tr>
-              </thead>
-              <tbody id="maint-items-body" class="divide-y divide-slate-200 dark:divide-slate-700"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- Resumen de Totales + Observaciones -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
-          <div>
-            <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Observaciones / Aceite Utilizado / Notas</label>
-            <textarea id="maint-notes" rows="4" placeholder="Ej: Se utilizó aceite sintético 5W-30 dexos1. Próxima revisión revisar pastillas traseras." class="w-full px-3.5 py-2.5 rounded-xl input-field text-sm"></textarea>
-          </div>
-
-          <div class="surface-subtle rounded-2xl p-4 space-y-2.5 text-sm">
-            <div class="flex justify-between">
-              <span class="text-slate-500 dark:text-slate-400">Subtotal ítems:</span>
-              <span id="calc-subtotal" class="font-semibold">$0</span>
-            </div>
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-slate-500 dark:text-slate-400">Descuento ($ CLP):</span>
-              <input id="maint-discount" type="number" min="0" value="0" oninput="recalcTotals()" class="w-32 px-2.5 py-1 rounded-lg input-field text-right text-sm" />
-            </div>
-            <label class="flex items-center justify-between cursor-pointer pt-1">
-              <span class="text-slate-500 dark:text-slate-400 flex items-center gap-2">
-                <input id="maint-include-iva" type="checkbox" onchange="recalcTotals()" class="rounded border-slate-400" />
-                Agregar IVA (19%) informativo
-              </span>
-              <span id="calc-iva" class="font-medium">$0</span>
-            </label>
-            <div class="border-t border-slate-300 dark:border-slate-600 pt-2.5 flex justify-between items-center text-base font-extrabold">
-              <span>TOTAL CLIENTE:</span>
-              <span id="calc-total" class="text-blue-600 dark:text-blue-400 text-xl">$0</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-700">
-          <button type="button" onclick="closeModal('modal-maintenance')" class="px-4 py-2.5 rounded-xl surface-subtle text-sm font-medium">Cancelar</button>
-          <button type="submit" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold">Guardar Mantención</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL: CONFIGURACIÓN DEL TALLER -->
-  <div id="modal-settings" class="no-print fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="surface-card rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
-      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
-        <h3 class="font-bold text-lg">Configuración del Taller</h3>
-        <button onclick="closeModal('modal-settings')" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"><i class="fa-solid fa-xmark text-xl"></i></button>
-      </div>
-      <form onsubmit="saveSettings(event)" class="p-6 space-y-4">
-        <div>
-          <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Nombre del Taller *</label>
-          <input id="set-name" type="text" required class="w-full px-3.5 py-2.5 rounded-xl input-field text-sm" />
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Teléfono / WhatsApp</label>
-            <input id="set-phone" type="text" placeholder="+56 9 1234 5678" class="w-full px-3.5 py-2.5 rounded-xl input-field text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">RUT / Giro (Opcional)</label>
-            <input id="set-rut" type="text" placeholder="76.123.456-7" class="w-full px-3.5 py-2.5 rounded-xl input-field text-sm" />
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Dirección / Ciudad</label>
-          <input id="set-address" type="text" placeholder="Av. Principal 123, La Serena" class="w-full px-3.5 py-2.5 rounded-xl input-field text-sm" />
-        </div>
-        <div class="grid grid-cols-2 gap-4">
-          <div>
-            <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">KM próx. mantención</label>
-            <input id="set-next-km" type="number" min="1000" step="1000" class="w-full px-3.5 py-2.5 rounded-xl input-field text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Meses próx. mantención</label>
-            <input id="set-next-months" type="number" min="1" max="24" class="w-full px-3.5 py-2.5 rounded-xl input-field text-sm" />
-          </div>
-        </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('modal-settings')" class="px-4 py-2.5 rounded-xl surface-subtle text-sm font-medium">Cancelar</button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold">Guardar Cambios</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Toast de Notificaciones -->
-  <div id="toast-container" class="no-print fixed bottom-5 right-5 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+  <div class="toast" id="toast">Guardado correctamente</div>
 
   <script>
-    /* =====================================================================
-       CATÁLOGO DEL MERCADO CHILENO
-    ===================================================================== */
-    const CHILE_BRANDS_MODELS = {
-      "Toyota": ["Hilux", "RAV4", "Yaris", "Corolla", "Corolla Cross", "Fortuner", "Rush", "Land Cruiser"],
-      "Suzuki": ["Swift", "Baleno", "Fronx", "Jimny", "S-Presso", "Celerio", "Ertiga", "Grand Vitara"],
-      "Hyundai": ["Accent", "Tucson", "Creta", "Grand i10", "Santa Fe", "Elantra", "Porter", "Venue"],
-      "Kia": ["Rio", "Morning", "Soluto", "Sportage", "Seltos", "Sonet", "Cerato", "Frontier"],
-      "Chevrolet": ["Sail", "Groove", "Silverado", "Tracker", "Onix", "Captiva", "Colorado", "N400"],
-      "Nissan": ["Versa", "Qashqai", "Navara", "Kicks", "X-Trail", "NP300", "Pathfinder"],
-      "Mitsubishi": ["L200", "Outlander", "ASX", "Montero Sport", "Eclipse Cross", "Xpander"],
-      "Ford": ["Ranger", "Territory", "F-150", "Maverick", "Bronco Sport", "Explorer"],
-      "Chery": ["Tiggo 2", "Tiggo 2 Pro", "Tiggo 3", "Tiggo 7", "Tiggo 8", "Arrizo 5"],
-      "MG": ["ZS", "3", "HS", "RX5", "GT", "ONE"],
-      "Maxus": ["T60", "T90", "G10", "Deliver 9"],
-      "Peugeot": ["Partner", "208", "2008", "3008", "Rifter", "Boxer"],
-      "Subaru": ["Crosstrek", "XV", "Forester", "Outback", "Impreza", "WRX"],
-      "Volkswagen": ["Amarok", "Polo", "Taos", "T-Cross", "Gol", "Tiguan", "Nivus"],
-      "Mazda": ["CX-5", "3", "CX-30", "CX-3", "BT-50", "CX-9"]
+    const STORAGE_KEY = 'mi_taller_mecanico_v1';
+
+    const CATALOGO_CHILE = {
+      'Chevrolet': ['Colorado', 'Sail', 'Groove', 'Tracker', 'Silverado', 'Onix', 'Captiva'],
+      'Toyota': ['Hilux', 'RAV4', 'Yaris', 'Corolla', 'Corolla Cross', 'Fortuner'],
+      'Suzuki': ['Swift', 'Baleno', 'Fronx', 'Grand Vitara', 'S-Presso', 'Ertiga'],
+      'Hyundai': ['Accent', 'Tucson', 'Creta', 'Santa Fe', 'Grand i10', 'Elantra'],
+      'Kia': ['Rio', 'Morning', 'Soluto', 'Sportage', 'Seltos', 'Sorento'],
+      'Nissan': ['Versa', 'Qashqai', 'Navara', 'Kicks', 'X-Trail'],
+      'Mitsubishi': ['L200', 'Outlander', 'ASX', 'Montero Sport'],
+      'Ford': ['Ranger', 'Territory', 'F-150', 'Escape', 'Explorer'],
+      'Chery': ['Tiggo 2', 'Tiggo 7 Pro', 'Tiggo 8 Pro', 'Tiggo 3'],
+      'MG': ['ZS', 'MG3', 'MG5', 'HS', 'RX5'],
+      'Maxus': ['T60', 'T90', 'G10'],
+      'Peugeot': ['Partner', '208', '2008', '3008'],
+      'Subaru': ['Crosstrek / XV', 'Forester', 'Outback'],
+      'Volkswagen': ['Amarok', 'Gol', 'Polo', 'T-Cross', 'Taos'],
+      'Mazda': ['CX-5', 'Mazda 3', 'CX-30', 'BT-50']
     };
 
-    const QUICK_SERVICES = [
-      { category: "Material/Lubricante", desc: "Aceite motor sintético 5W-30 (4L)", price: 32000 },
-      { category: "Material/Lubricante", desc: "Aceite motor semi-sintético 10W-40 (4L)", price: 24000 },
-      { category: "Material/Lubricante", desc: "Aceite motor diésel 15W-40 (7L)", price: 38000 },
-      { category: "Repuesto", desc: "Filtro de aceite", price: 8500 },
-      { category: "Repuesto", desc: "Filtro de aire motor", price: 11000 },
-      { category: "Repuesto", desc: "Filtro de polen / cabina", price: 12000 },
-      { category: "Repuesto", desc: "Filtro de combustible", price: 18000 },
-      { category: "Repuesto", desc: "Pastillas de freno delanteras", price: 35000 },
-      { category: "Repuesto", desc: "Pastillas de freno traseras", price: 29000 },
-      { category: "Mano de Obra", desc: "Rectificado de discos de freno (par)", price: 28000 },
-      { category: "Material/Lubricante", desc: "Líquido de frenos DOT 4", price: 9000 },
-      { category: "Mano de Obra", desc: "Alineación y balanceo 4 ruedas", price: 32000 },
-      { category: "Mano de Obra", desc: "Rotación de neumáticos", price: 12000 },
-      { category: "Repuesto", desc: "Juego de bujías (4 unid.)", price: 26000 },
-      { category: "Repuesto", desc: "Kit de distribución completo", price: 95000 },
-      { category: "Repuesto", desc: "Correa de accesorios", price: 19000 },
-      { category: "Material/Lubricante", desc: "Aceite caja cambios (manual/AT/CVT)", price: 42000 },
-      { category: "Material/Lubricante", desc: "Refrigerante / anticongelante (4L)", price: 14000 },
-      { category: "Pieza/Equipo", desc: "Batería 12V 60Ah", price: 72000 },
-      { category: "Mano de Obra", desc: "Limpieza de inyectores y cuerpo aceleración", price: 35000 },
-      { category: "Mano de Obra", desc: "Diagnóstico Scanner OBD2", price: 20000 },
-      { category: "Mano de Obra", desc: "Revisión pre-revisión técnica (RT)", price: 25000 },
-      { category: "Mano de Obra", desc: "Mano de obra mantención / cambio de aceite", price: 25000 }
-    ];
+    const CHECKLIST_CATEGORIAS = {
+      'Aceites y líquidos': [
+        'Aceite motor', 'Aceite corona', 'Aceite transferencia',
+        'Aceite transmisión', 'Líquido d/h', 'Líquido freno', 'Refrigerante'
+      ],
+      'Filtros': [
+        'Filtro de aceite', 'Filtro de aire', 'Filtro de bencina',
+        'Filtro de petróleo', 'Filtro de polen'
+      ],
+      'Correas y distribución': [
+        'Correa a/con', 'Correa accesorios', 'Correa alternador',
+        'Correa de distribución', 'Kit distribución', 'Bomba de agua', 'Termostato'
+      ],
+      'Motor y frenos': [
+        'Bujías', 'Empaquetadura de culata', 'Empaquetaduras',
+        'Pastillas de frenos', 'Balatas'
+      ],
+      'Luces y rutinas': [
+        'Luces principales', 'Luces estacionamiento', 'Luces frenos',
+        'Luces intermitente', 'Luces neblineras', 'Luces patente',
+        'Luces reversa', 'Plumillas'
+      ]
+    };
 
-    const ITEM_CATEGORIES = ["Repuesto", "Material/Lubricante", "Pieza/Equipo", "Mano de Obra"];
+    const DEFAULT_DATA = {
+      config: {
+        nombre: 'Mi Taller Mecánico',
+        telefono: '',
+        email: '',
+        direccion: 'La Serena, Coquimbo'
+      },
+      theme: 'dark',
+      clientes: [
+        {
+          id: 'cli_ingemed',
+          nombre: 'INGEMED',
+          rut: '',
+          telefono: '',
+          email: '',
+          direccion: ''
+        }
+      ],
+      vehiculos: [
+        {
+          id: 'veh_ptjf76',
+          clienteId: 'cli_ingemed',
+          patente: 'PTJF76',
+          marca: 'Chevrolet',
+          modelo: 'Colorado',
+          anio: '',
+          combustible: 'Diésel',
+          km: 90848,
+          vin: ''
+        }
+      ],
+      mantenciones: [
+        {
+          id: 'mant_demo1',
+          vehiculoId: 'veh_ptjf76',
+          fecha: '2023-06-30',
+          km: 90848,
+          proximoKm: 100848,
+          checklist: [
+            'Aceite motor', 'Filtro de aceite', 'Filtro de petróleo',
+            'Filtro de aire', 'Filtro de polen', 'Luces patente', 'Luces principales'
+          ],
+          otros: 'Revisión frenos. Rutinas (cambio luz patente y baja izquierda). Lubricar corredera vidrio conductor.',
+          comentarios: 'Seguros ampolletas foco delantero izquierdo en mal estado. Gomas corredera vidrio conductor resecas, se requiere tratamiento borracha (con grafito).',
+          items: [
+            { categoria: 'Mano de Obra', descripcion: 'Mantención completa, filtros y rutinas', cantidad: 1, precio: 70000 }
+          ],
+          descuento: 0,
+          incluirIva: false,
+          total: 70000
+        }
+      ]
+    };
 
-    /* =====================================================================
-       ESTADO Y PERSISTENCIA (localStorage)
-    ===================================================================== */
-    const STORAGE_KEY = "tallerpro_chile_db_v1";
-    const THEME_KEY = "tallerpro_chile_theme";
+    let db = loadData();
 
-    let currentTab = "dashboard";
-    let db = loadDB();
-
-    function defaultDB() {
-      const today = new Date();
-      const fmt = d => d.toISOString().split('T')[0];
-      const ago1 = new Date(today); ago1.setMonth(ago1.getMonth() - 5);
-      const next1 = new Date(ago1); next1.setMonth(next1.getMonth() + 6);
-      const ago2 = new Date(today); ago2.setDate(ago2.getDate() - 18);
-      const next2 = new Date(ago2); next2.setMonth(next2.getMonth() + 6);
-
-      return {
-        settings: {
-          name: "TallerPro Chile",
-          phone: "+56 9 8765 4321",
-          rut: "76.543.210-K",
-          address: "Av. Balmaceda 1450, La Serena",
-          defaultNextKm: 10000,
-          defaultNextMonths: 6
-        },
-        clients: [
-          { id: "c1", name: "Carlos Muñoz Tapia", rut: "15.432.876-2", phone: "+56 9 9123 4567", email: "cmunoz@correo.cl" },
-          { id: "c2", name: "María José Rojas", rut: "17.890.123-5", phone: "+56 9 8456 7890", email: "mjrojas@correo.cl" },
-          { id: "c3", name: "Transportes Elqui SpA", rut: "76.892.341-9", phone: "+56 9 7654 3210", email: "contacto@elquispa.cl" }
-        ],
-        vehicles: [
-          { id: "v1", clientId: "c1", plate: "KLPX-45", brand: "Toyota", model: "RAV4", year: 2020, engine: "2.0 Bencina", fuel: "Bencina", km: 74500 },
-          { id: "v2", clientId: "c2", plate: "PDRT-82", brand: "Suzuki", model: "Swift", year: 2022, engine: "1.2 Boosterjet", fuel: "Bencina", km: 32800 },
-          { id: "v3", clientId: "c3", plate: "RJWS-19", brand: "Mitsubishi", model: "L200", year: 2021, engine: "2.4 Diésel", fuel: "Diésel", km: 112000 }
-        ],
-        maintenances: [
-          {
-            id: "m1",
-            vehicleId: "v1",
-            status: "Realizada",
-            date: fmt(ago1),
-            km: 65000,
-            nextKm: 75000,
-            nextDate: fmt(next1),
-            notes: "Aceite 0W-20 sintético. Se recomienda revisar pastillas delanteras en próxima visita.",
-            discount: 0,
-            includeIva: false,
-            items: [
-              { category: "Material/Lubricante", desc: "Aceite motor sintético 5W-30 (4L)", qty: 1, unitPrice: 32000 },
-              { category: "Repuesto", desc: "Filtro de aceite", qty: 1, unitPrice: 8500 },
-              { category: "Repuesto", desc: "Filtro de aire motor", qty: 1, unitPrice: 11000 },
-              { category: "Mano de Obra", desc: "Mano de obra mantención / cambio de aceite", qty: 1, unitPrice: 25000 }
-            ]
-          },
-          {
-            id: "m2",
-            vehicleId: "v3",
-            status: "Realizada",
-            date: fmt(ago2),
-            km: 110000,
-            nextKm: 120000,
-            nextDate: fmt(next2),
-            notes: "Se realizó mantención mayor de 110.000 km con filtro de combustible diésel.",
-            discount: 5000,
-            includeIva: true,
-            items: [
-              { category: "Material/Lubricante", desc: "Aceite motor diésel 15W-40 (7L)", qty: 1, unitPrice: 38000 },
-              { category: "Repuesto", desc: "Filtro de aceite", qty: 1, unitPrice: 12000 },
-              { category: "Repuesto", desc: "Filtro de combustible", qty: 1, unitPrice: 22000 },
-              { category: "Repuesto", desc: "Pastillas de freno delanteras", qty: 1, unitPrice: 42000 },
-              { category: "Mano de Obra", desc: "Servicio mantención + cambio pastillas", qty: 1, unitPrice: 45000 }
-            ]
-          }
-        ]
-      };
-    }
-
-    function loadDB() {
+    function loadData() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
-      } catch (e) {
-        console.error("Error leyendo localStorage", e);
+        if (!raw) return structuredClone(DEFAULT_DATA);
+        return { ...structuredClone(DEFAULT_DATA), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(DEFAULT_DATA);
       }
-      const seeded = defaultDB();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(seeded));
-      return seeded;
     }
 
-    function saveDB() {
+    function saveData() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
     }
 
-    /* =====================================================================
-       UTILIDADES
-    ===================================================================== */
-    const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-    const fmtCLP = (n) => "$" + Math.round(Number(n) || 0).toLocaleString("es-CL");
-    const fmtNum = (n) => (Number(n) || 0).toLocaleString("es-CL");
-    const fmtDateCL = (iso) => {
-      if (!iso) return "-";
-      const [y, m, d] = iso.split("-");
-      return `${d}/${m}/${y}`;
-    };
-
-    function getMaintTotals(m) {
-      const subtotal = (m.items || []).reduce((acc, it) => acc + (Number(it.qty) || 0) * (Number(it.unitPrice) || 0), 0);
-      const discount = Math.max(0, Number(m.discount) || 0);
-      const net = Math.max(0, subtotal - discount);
-      const iva = m.includeIva ? Math.round(net * 0.19) : 0;
-      return { subtotal, discount, net, iva, total: net + iva };
+    function showToast(msg = 'Guardado correctamente') {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
     }
 
-    function showToast(msg, type = "success") {
-      const colors = {
-        success: "bg-emerald-600 text-white",
-        info: "bg-blue-600 text-white",
-        warn: "bg-amber-500 text-slate-900",
-        danger: "bg-rose-600 text-white"
-      };
-      const el = document.createElement("div");
-      el.className = `px-4 py-2.5 rounded-xl shadow-lg text-sm font-semibold flex items-center gap-2 transition-all duration-300 ${colors[type] || colors.info}`;
-      el.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check' : type === 'danger' ? 'fa-triangle-exclamation' : 'fa-circle-info'}"></i><span>${msg}</span>`;
-      document.getElementById("toast-container").appendChild(el);
-      setTimeout(() => { el.style.opacity = "0"; el.style.transform = "translateY(10px)"; }, 2600);
-      setTimeout(() => el.remove(), 3000);
+    function clp(n) {
+      return '$' + Math.round(Number(n) || 0).toLocaleString('es-CL');
     }
 
-    function toggleTheme() {
-      const html = document.documentElement;
-      const isDark = html.classList.toggle("dark");
-      localStorage.setItem(THEME_KEY, isDark ? "dark" : "light");
-      updateThemeIcon();
+    function genId(prefix) {
+      return prefix + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     }
 
-    function updateThemeIcon() {
-      const btn = document.getElementById("theme-btn");
-      const isDark = document.documentElement.classList.contains("dark");
-      btn.innerHTML = isDark
-        ? '<i class="fa-solid fa-sun text-amber-400"></i>'
-        : '<i class="fa-solid fa-moon text-indigo-600"></i>';
+    // Tema
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('btnToggleTheme').textContent = theme === 'dark' ? '☀️ Modo Claro' : '🌙 Modo Oscuro';
+      db.theme = theme;
+      saveData();
     }
 
-    function openModal(id) {
-      document.getElementById(id).classList.remove("hidden");
-    }
-    function closeModal(id) {
-      document.getElementById(id).classList.add("hidden");
-    }
+    document.getElementById('btnToggleTheme').addEventListener('click', () => {
+      applyTheme(db.theme === 'dark' ? 'light' : 'dark');
+    });
 
-    function clearGlobalSearch() {
-      document.getElementById("global-search").value = "";
-      renderCurrentTab();
-    }
-
-    function getSearchQuery() {
-      const q = (document.getElementById("global-search").value || "").trim().toLowerCase();
-      document.getElementById("clear-search-btn").classList.toggle("hidden", !q);
-      return q;
-    }
-
-    /* =====================================================================
-       ALERTAS DE PRÓXIMA MANTENCIÓN
-    ===================================================================== */
-    function getVehicleAlert(vehicle) {
-      const history = db.maintenances
-        .filter(m => m.vehicleId === vehicle.id && m.status === "Realizada")
-        .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
-      if (!history.length) return null;
-      const last = history[0];
-      const kmLeft = last.nextKm ? (Number(last.nextKm) - Number(vehicle.km || 0)) : null;
-      let daysLeft = null;
-      if (last.nextDate) {
-        const diffMs = new Date(last.nextDate + "T00:00:00") - new Date(new Date().toDateString());
-        daysLeft = Math.round(diffMs / 86400000);
-      }
-      if ((kmLeft !== null && kmLeft <= 0) || (daysLeft !== null && daysLeft < 0)) {
-        return { level: "overdue", label: "Vencida", kmLeft, daysLeft, last };
-      }
-      if ((kmLeft !== null && kmLeft <= 1500) || (daysLeft !== null && daysLeft <= 30)) {
-        return { level: "soon", label: "Próxima", kmLeft, daysLeft, last };
-      }
-      return { level: "ok", label: "Al día", kmLeft, daysLeft, last };
-    }
-
-    /* =====================================================================
-       NAVEGACIÓN Y RENDERIZADO
-    ===================================================================== */
-    function switchTab(tab) {
-      currentTab = tab;
-      document.querySelectorAll(".tab-btn").forEach(btn => {
-        const active = btn.dataset.tab === tab;
-        btn.className = `tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap flex items-center gap-2 transition ${
-          active
-            ? "bg-blue-600 text-white shadow-sm"
-            : "surface-card hover:opacity-80 text-slate-600 dark:text-slate-300"
-        }`;
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
       });
-      ["dashboard", "maintenances", "vehicles", "clients"].forEach(id => {
-        document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== tab);
+    });
+
+    // Catalogo Marcas / Modelos
+    function initCatalogo() {
+      const dlMarcas = document.getElementById('listaMarcas');
+      dlMarcas.innerHTML = Object.keys(CATALOGO_CHILE).map(m => `<option value="${m}">`).join('');
+      document.getElementById('vehMarca').addEventListener('input', e => {
+        const modelos = CATALOGO_CHILE[e.target.value] || [];
+        document.getElementById('listaModelos').innerHTML = modelos.map(mod => `<option value="${mod}">`).join('');
       });
-      renderCurrentTab();
     }
 
-    function renderCurrentTab() {
-      document.getElementById("header-workshop-name").textContent = db.settings.name || "TallerPro Chile";
-      if (currentTab === "dashboard") renderDashboard();
-      if (currentTab === "maintenances") renderMaintenances();
-      if (currentTab === "vehicles") renderVehicles();
-      if (currentTab === "clients") renderClients();
-    }
-
-    /* --- DASHBOARD --- */
-    function renderDashboard() {
-      const q = getSearchQuery();
-      const alerts = db.vehicles
-        .map(v => ({ vehicle: v, client: db.clients.find(c => c.id === v.clientId), alert: getVehicleAlert(v) }))
-        .filter(x => x.alert && (x.alert.level === "overdue" || x.alert.level === "soon"))
-        .filter(x => !q || `${x.vehicle.plate} ${x.vehicle.brand} ${x.vehicle.model} ${x.client?.name || ''} ${x.client?.phone || ''}`.toLowerCase().includes(q));
-
-      const totalRealizadas = db.maintenances.filter(m => m.status === "Realizada").length;
-      const totalPresupuestos = db.maintenances.filter(m => m.status === "Presupuesto").length;
-
-      const recent = [...db.maintenances]
-        .sort((a, b) => (b.date || "").localeCompare(a.date || ""))
-        .filter(m => {
-          if (!q) return true;
-          const v = db.vehicles.find(x => x.id === m.vehicleId);
-          const c = v ? db.clients.find(x => x.id === v.clientId) : null;
-          return `${v?.plate || ''} ${v?.brand || ''} ${v?.model || ''} ${c?.name || ''} ${c?.phone || ''} ${m.notes || ''}`.toLowerCase().includes(q);
-        })
-        .slice(0, 6);
-
-      document.getElementById("tab-dashboard").innerHTML = `
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="surface-card rounded-2xl p-5 shadow-sm">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Clientes</span>
-              <span class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center"><i class="fa-solid fa-users"></i></span>
-            </div>
-            <p class="text-3xl font-extrabold">${db.clients.length}</p>
-          </div>
-          <div class="surface-card rounded-2xl p-5 shadow-sm">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Vehículos</span>
-              <span class="w-9 h-9 rounded-xl bg-sky-500/15 text-sky-500 flex items-center justify-center"><i class="fa-solid fa-car"></i></span>
-            </div>
-            <p class="text-3xl font-extrabold">${db.vehicles.length}</p>
-          </div>
-          <div class="surface-card rounded-2xl p-5 shadow-sm">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Mantenciones</span>
-              <span class="w-9 h-9 rounded-xl bg-blue-500/15 text-blue-500 flex items-center justify-center"><i class="fa-solid fa-screwdriver-wrench"></i></span>
-            </div>
-            <p class="text-3xl font-extrabold">${totalRealizadas}</p>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${totalPresupuestos} presupuesto(s)</p>
-          </div>
-          <div class="surface-card rounded-2xl p-5 shadow-sm">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Alertas Próx. Cambio</span>
-              <span class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center"><i class="fa-solid fa-bell"></i></span>
-            </div>
-            <p class="text-3xl font-extrabold">${alerts.length}</p>
-          </div>
+    // Checklist 31 repuestos
+    function initChecklist() {
+      const cont = document.getElementById('checklistContainer');
+      cont.innerHTML = Object.entries(CHECKLIST_CATEGORIAS).map(([cat, items]) => `
+        <div class="check-cat">
+          <h4>${cat}</h4>
+          ${items.map(item => `
+            <label class="check-item">
+              <input type="checkbox" class="chk-repuesto" value="${item}" />
+              <span>${item}</span>
+            </label>
+          `).join('')}
         </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <!-- Alertas -->
-          <div class="surface-card rounded-2xl p-5 shadow-sm space-y-4">
-            <h2 class="font-bold text-base flex items-center gap-2">
-              <i class="fa-solid fa-bell text-amber-400"></i> Próximos Cambios / Mantenciones por Vencer
-            </h2>
-            ${alerts.length ? `
-              <div class="space-y-3">
-                ${alerts.map(({ vehicle, client, alert }) => `
-                  <div class="surface-subtle rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
-                      <div class="flex items-center gap-2 flex-wrap">
-                        <span class="font-mono font-bold text-xs px-2 py-0.5 rounded bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900">${vehicle.plate}</span>
-                        <span class="font-semibold text-sm">${vehicle.brand} ${vehicle.model}</span>
-                        <span class="text-xs font-semibold px-2 py-0.5 rounded-full ${alert.level === 'overdue' ? 'bg-rose-500/20 text-rose-500' : 'bg-amber-500/20 text-amber-500'}">${alert.label}</span>
-                      </div>
-                      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                        ${client?.name || 'Sin cliente'} · KM actual: ${fmtNum(vehicle.km)}
-                        ${alert.kmLeft !== null ? ` · Falta: <strong>${fmtNum(alert.kmLeft)} km</strong>` : ''}
-                      </p>
-                    </div>
-                    <div class="flex gap-2 shrink-0">
-                      ${client?.phone ? `<button onclick="sendWhatsAppReminder('${vehicle.id}')" title="Recordar por WhatsApp" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1"><i class="fa-brands fa-whatsapp"></i> Avisar</button>` : ''}
-                      <button onclick="openMaintenanceModal(null, '${vehicle.id}')" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">Registrar</button>
-                    </div>
-                  </div>
-                `).join("")}
-              </div>
-            ` : `<p class="text-sm text-slate-500 dark:text-slate-400 py-6 text-center"><i class="fa-solid fa-circle-check text-emerald-500 mr-1"></i> ¡Todos los vehículos registrados están al día!</p>`}
-          </div>
-
-          <!-- Últimas Mantenciones -->
-          <div class="surface-card rounded-2xl p-5 shadow-sm space-y-4">
-            <div class="flex items-center justify-between">
-              <h2 class="font-bold text-base flex items-center gap-2">
-                <i class="fa-solid fa-clock-rotate-left text-blue-500"></i> Actividad Reciente
-              </h2>
-              <button onclick="switchTab('maintenances')" class="text-xs font-semibold text-blue-500 hover:underline">Ver todas</button>
-            </div>
-            ${recent.length ? `
-              <div class="space-y-2.5">
-                ${recent.map(m => {
-                  const v = db.vehicles.find(x => x.id === m.vehicleId);
-                  const c = v ? db.clients.find(x => x.id === v.clientId) : null;
-                  const totals = getMaintTotals(m);
-                  return `
-                    <div class="surface-subtle rounded-xl p-3 flex items-center justify-between gap-3">
-                      <div class="min-w-0">
-                        <div class="flex items-center gap-2 flex-wrap">
-                          <span class="font-mono font-bold text-xs px-2 py-0.5 rounded bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900">${v?.plate || '---'}</span>
-                          <span class="font-semibold text-sm truncate">${v ? `${v.brand} ${v.model}` : 'Vehículo eliminado'}</span>
-                          <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${m.status === 'Realizada' ? 'bg-emerald-500/20 text-emerald-500' : 'bg-indigo-500/20 text-indigo-400'}">${m.status}</span>
-                        </div>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${fmtDateCL(m.date)} · ${c?.name || ''} · ${fmtNum(m.km)} km</p>
-                      </div>
-                      <div class="text-right shrink-0">
-                        <p class="font-bold text-sm text-blue-500">${fmtCLP(totals.total)}</p>
-                        <button onclick="printMaintenance('${m.id}')" class="text-[11px] text-slate-500 hover:text-blue-500 underline"><i class="fa-solid fa-print"></i> PDF</button>
-                      </div>
-                    </div>
-                  `;
-                }).join("")}
-              </div>
-            ` : `<p class="text-sm text-slate-500 dark:text-slate-400 py-6 text-center">No hay mantenciones registradas aún.</p>`}
-          </div>
-        </div>
-      `;
+      `).join('');
     }
 
-    /* --- MANTENCIONES Y PRESUPUESTOS --- */
-    function renderMaintenances() {
-      const q = getSearchQuery();
-      const list = [...db.maintenances]
-        .sort((a, b) => (b.date || "").localeCompare(a.date || ""))
-        .filter(m => {
-          if (!q) return true;
-          const v = db.vehicles.find(x => x.id === m.vehicleId);
-          const c = v ? db.clients.find(x => x.id === v.clientId) : null;
-          return `${v?.plate || ''} ${v?.brand || ''} ${v?.model || ''} ${c?.name || ''} ${c?.phone || ''} ${m.status} ${m.notes || ''}`.toLowerCase().includes(q);
-        });
-
-      document.getElementById("tab-maintenances").innerHTML = list.length ? `
-        <div class="space-y-3">
-          ${list.map(m => {
-            const v = db.vehicles.find(x => x.id === m.vehicleId);
-            const c = v ? db.clients.find(x => x.id === v.clientId) : null;
-            const totals = getMaintTotals(m);
-            return `
-              <div class="surface-card rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div class="space-y-1.5 min-w-0">
-                  <div class="flex items-center gap-2 flex-wrap">
-                    <span class="font-mono font-bold text-xs px-2.5 py-1 rounded-lg bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900">${v?.plate || '---'}</span>
-                    <span class="font-bold text-base">${v ? `${v.brand} ${v.model} (${v.year || ''})` : 'Vehículo eliminado'}</span>
-                    <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${m.status === 'Realizada' ? 'bg-emerald-500/20 text-emerald-500' : 'bg-indigo-500/20 text-indigo-400'}">${m.status}</span>
-                  </div>
-                  <p class="text-sm text-slate-500 dark:text-slate-400">
-                    <i class="fa-solid fa-user mr-1"></i> ${c?.name || 'Sin cliente'}
-                    · <i class="fa-regular fa-calendar ml-2 mr-1"></i> ${fmtDateCL(m.date)}
-                    · <i class="fa-solid fa-gauge ml-2 mr-1"></i> ${fmtNum(m.km)} km
-                    ${m.nextKm ? `→ Próx: <strong>${fmtNum(m.nextKm)} km</strong>` : ''}
-                  </p>
-                  <p class="text-xs text-slate-500 dark:text-slate-400">${(m.items || []).length} ítem(s) · ${m.notes || 'Sin observaciones'}</p>
-                </div>
-
-                <div class="flex flex-col sm:flex-row md:flex-col items-start sm:items-center md:items-end gap-2 shrink-0">
-                  <p class="text-xl font-extrabold text-blue-600 dark:text-blue-400">${fmtCLP(totals.total)}</p>
-                  <div class="flex flex-wrap gap-1.5">
-                    <button onclick="sendWhatsAppMaint('${m.id}')" title="Enviar resumen por WhatsApp" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1"><i class="fa-brands fa-whatsapp"></i> WhatsApp</button>
-                    <button onclick="printMaintenance('${m.id}')" title="Imprimir / Guardar PDF" class="px-3 py-1.5 rounded-lg surface-subtle hover:opacity-80 text-xs font-semibold flex items-center gap-1"><i class="fa-solid fa-print"></i> PDF</button>
-                    <button onclick="openMaintenanceModal('${m.id}')" title="Editar" class="px-3 py-1.5 rounded-lg surface-subtle hover:opacity-80 text-xs font-semibold"><i class="fa-solid fa-pen"></i></button>
-                    <button onclick="deleteMaintenance('${m.id}')" title="Eliminar" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-500 text-xs font-semibold"><i class="fa-solid fa-trash"></i></button>
-                  </div>
-                </div>
-              </div>
-            `;
-          }).join("")}
-        </div>
-      ` : `<div class="surface-card rounded-2xl p-10 text-center text-slate-500 dark:text-slate-400">No se encontraron mantenciones ni presupuestos.</div>`;
-    }
-
-    /* --- VEHÍCULOS --- */
-    function renderVehicles() {
-      const q = getSearchQuery();
-      const list = db.vehicles.filter(v => {
-        if (!q) return true;
-        const c = db.clients.find(x => x.id === v.clientId);
-        return `${v.plate} ${v.brand} ${v.model} ${v.year || ''} ${v.fuel} ${c?.name || ''} ${c?.phone || ''}`.toLowerCase().includes(q);
-      });
-
-      document.getElementById("tab-vehicles").innerHTML = list.length ? `
-        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-          ${list.map(v => {
-            const c = db.clients.find(x => x.id === v.clientId);
-            const alert = getVehicleAlert(v);
-            const count = db.maintenances.filter(m => m.vehicleId === v.id).length;
-            return `
-              <div class="surface-card rounded-2xl p-5 shadow-sm flex flex-col justify-between gap-4">
-                <div>
-                  <div class="flex items-start justify-between gap-2 mb-2">
-                    <span class="font-mono font-bold text-sm px-2.5 py-1 rounded-lg bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900 tracking-wider">${v.plate}</span>
-                    ${alert ? `<span class="text-xs font-semibold px-2 py-0.5 rounded-full ${alert.level === 'overdue' ? 'bg-rose-500/20 text-rose-500' : alert.level === 'soon' ? 'bg-amber-500/20 text-amber-500' : 'bg-emerald-500/20 text-emerald-500'}">${alert.label}</span>` : ''}
-                  </div>
-                  <h3 class="font-bold text-lg">${v.brand} ${v.model}</h3>
-                  <p class="text-xs text-slate-500 dark:text-slate-400">${v.year || '-'} · ${v.engine || '-'} · ${v.fuel}</p>
-                  <div class="mt-3 surface-subtle rounded-xl p-3 text-xs space-y-1">
-                    <p><span class="text-slate-500 dark:text-slate-400">Cliente:</span> <strong>${c?.name || 'Sin asignar'}</strong></p>
-                    <p><span class="text-slate-500 dark:text-slate-400">Kilometraje:</span> <strong>${fmtNum(v.km)} km</strong></p>
-                    <p><span class="text-slate-500 dark:text-slate-400">Historial:</span> <strong>${count}</strong> registro(s)</p>
-                  </div>
-                </div>
-                <div class="flex gap-2">
-                  <button onclick="openMaintenanceModal(null, '${v.id}')" class="flex-1 px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold"><i class="fa-solid fa-plus mr-1"></i> Mantención</button>
-                  <button onclick="openVehicleModal('${v.id}')" class="px-3 py-2 rounded-xl surface-subtle hover:opacity-80 text-xs font-semibold"><i class="fa-solid fa-pen"></i></button>
-                  <button onclick="deleteVehicle('${v.id}')" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-500 text-xs font-semibold"><i class="fa-solid fa-trash"></i></button>
-                </div>
-              </div>
-            `;
-          }).join("")}
-        </div>
-      ` : `<div class="surface-card rounded-2xl p-10 text-center text-slate-500 dark:text-slate-400">No se encontraron vehículos.</div>`;
-    }
-
-    /* --- CLIENTES --- */
-    function renderClients() {
-      const q = getSearchQuery();
-      const list = db.clients.filter(c => {
-        if (!q) return true;
-        return `${c.name} ${c.rut || ''} ${c.phone || ''} ${c.email || ''}`.toLowerCase().includes(q);
-      });
-
-      document.getElementById("tab-clients").innerHTML = list.length ? `
-        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-          ${list.map(c => {
-            const vCount = db.vehicles.filter(v => v.clientId === c.id).length;
-            const cleanPhone = (c.phone || "").replace(/\D/g, "");
-            return `
-              <div class="surface-card rounded-2xl p-5 shadow-sm flex flex-col justify-between gap-4">
-                <div>
-                  <h3 class="font-bold text-lg">${c.name}</h3>
-                  <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">${c.rut ? `RUT: ${c.rut}` : 'Sin RUT registrado'}</p>
-                  <div class="surface-subtle rounded-xl p-3 text-xs space-y-1.5">
-                    <p><i class="fa-solid fa-phone mr-1.5 text-emerald-500"></i> ${c.phone || '-'}</p>
-                    <p><i class="fa-solid fa-envelope mr-1.5 text-sky-500"></i> ${c.email || '-'}</p>
-                    <p><i class="fa-solid fa-car mr-1.5 text-blue-500"></i> <strong>${vCount}</strong> vehículo(s)</p>
-                  </div>
-                </div>
-                <div class="flex gap-2">
-                  ${cleanPhone ? `<a href="https://wa.me/${cleanPhone}" target="_blank" class="flex-1 text-center px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold"><i class="fa-brands fa-whatsapp mr-1"></i> WhatsApp</a>` : ''}
-                  <button onclick="openVehicleModal(null, '${c.id}')" title="Agregar vehículo" class="px-3 py-2 rounded-xl surface-subtle hover:opacity-80 text-xs font-semibold"><i class="fa-solid fa-car-side"></i></button>
-                  <button onclick="openClientModal('${c.id}')" title="Editar" class="px-3 py-2 rounded-xl surface-subtle hover:opacity-80 text-xs font-semibold"><i class="fa-solid fa-pen"></i></button>
-                  <button onclick="deleteClient('${c.id}')" title="Eliminar" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-500 text-xs font-semibold"><i class="fa-solid fa-trash"></i></button>
-                </div>
-              </div>
-            `;
-          }).join("")}
-        </div>
-      ` : `<div class="surface-card rounded-2xl p-10 text-center text-slate-500 dark:text-slate-400">No se encontraron clientes.</div>`;
-    }
-
-    /* =====================================================================
-       CRUD: CLIENTES
-    ===================================================================== */
-    function openClientModal(id = null) {
-      document.getElementById("form-client").reset();
-      document.getElementById("client-id").value = "";
-      document.getElementById("modal-client-title").textContent = id ? "Editar Cliente" : "Nuevo Cliente";
-      if (id) {
-        const c = db.clients.find(x => x.id === id);
-        if (c) {
-          document.getElementById("client-id").value = c.id;
-          document.getElementById("client-name").value = c.name;
-          document.getElementById("client-rut").value = c.rut || "";
-          document.getElementById("client-phone").value = c.phone || "";
-          document.getElementById("client-email").value = c.email || "";
-        }
-      }
-      openModal("modal-client");
-    }
-
-    function saveClient(e) {
-      e.preventDefault();
-      const id = document.getElementById("client-id").value;
-      const data = {
-        id: id || uid(),
-        name: document.getElementById("client-name").value.trim(),
-        rut: document.getElementById("client-rut").value.trim(),
-        phone: document.getElementById("client-phone").value.trim(),
-        email: document.getElementById("client-email").value.trim()
-      };
-      if (id) {
-        const idx = db.clients.findIndex(x => x.id === id);
-        if (idx !== -1) db.clients[idx] = data;
-      } else {
-        db.clients.push(data);
-      }
-      saveDB();
-      closeModal("modal-client");
-      renderCurrentTab();
-      showToast(id ? "Cliente actualizado" : "Cliente registrado");
-    }
-
-    function deleteClient(id) {
-      if (!confirm("¿Eliminar este cliente y todos sus vehículos/mantenciones asociados?")) return;
-      const vehicleIds = db.vehicles.filter(v => v.clientId === id).map(v => v.id);
-      db.clients = db.clients.filter(c => c.id !== id);
-      db.vehicles = db.vehicles.filter(v => v.clientId !== id);
-      db.maintenances = db.maintenances.filter(m => !vehicleIds.includes(m.vehicleId));
-      saveDB();
-      renderCurrentTab();
-      showToast("Cliente eliminado", "danger");
-    }
-
-    /* =====================================================================
-       CRUD: VEHÍCULOS
-    ===================================================================== */
-    function populateBrandsDatalist() {
-      const dl = document.getElementById("brands-datalist");
-      dl.innerHTML = Object.keys(CHILE_BRANDS_MODELS).map(b => `<option value="${b}"></option>`).join("");
-    }
-
-    function updateModelsDatalist() {
-      const brand = document.getElementById("vehicle-brand").value;
-      const models = CHILE_BRANDS_MODELS[brand] || [];
-      document.getElementById("models-datalist").innerHTML = models.map(m => `<option value="${m}"></option>`).join("");
-    }
-
-    function openVehicleModal(id = null, preselectClientId = null) {
-      if (!db.clients.length) {
-        showToast("Primero debes registrar un cliente", "warn");
-        openClientModal();
-        return;
-      }
-      populateBrandsDatalist();
-      document.getElementById("form-vehicle").reset();
-      document.getElementById("vehicle-id").value = "";
-      document.getElementById("vehicle-client-id").innerHTML = db.clients
-        .map(c => `<option value="${c.id}">${c.name}${c.rut ? ` (${c.rut})` : ''}</option>`).join("");
-      document.getElementById("modal-vehicle-title").textContent = id ? "Editar Vehículo" : "Nuevo Vehículo";
-
-      if (id) {
-        const v = db.vehicles.find(x => x.id === id);
-        if (v) {
-          document.getElementById("vehicle-id").value = v.id;
-          document.getElementById("vehicle-client-id").value = v.clientId;
-          document.getElementById("vehicle-plate").value = v.plate;
-          document.getElementById("vehicle-km").value = v.km;
-          document.getElementById("vehicle-brand").value = v.brand;
-          updateModelsDatalist();
-          document.getElementById("vehicle-model").value = v.model;
-          document.getElementById("vehicle-year").value = v.year || "";
-          document.getElementById("vehicle-engine").value = v.engine || "";
-          document.getElementById("vehicle-fuel").value = v.fuel || "Bencina";
-        }
-      } else if (preselectClientId) {
-        document.getElementById("vehicle-client-id").value = preselectClientId;
-      }
-      openModal("modal-vehicle");
-    }
-
-    function saveVehicle(e) {
-      e.preventDefault();
-      const id = document.getElementById("vehicle-id").value;
-      const data = {
-        id: id || uid(),
-        clientId: document.getElementById("vehicle-client-id").value,
-        plate: document.getElementById("vehicle-plate").value.trim().toUpperCase(),
-        km: Number(document.getElementById("vehicle-km").value) || 0,
-        brand: document.getElementById("vehicle-brand").value.trim(),
-        model: document.getElementById("vehicle-model").value.trim(),
-        year: Number(document.getElementById("vehicle-year").value) || "",
-        engine: document.getElementById("vehicle-engine").value.trim(),
-        fuel: document.getElementById("vehicle-fuel").value
-      };
-      if (id) {
-        const idx = db.vehicles.findIndex(x => x.id === id);
-        if (idx !== -1) db.vehicles[idx] = data;
-      } else {
-        db.vehicles.push(data);
-      }
-      saveDB();
-      closeModal("modal-vehicle");
-      renderCurrentTab();
-      showToast(id ? "Vehículo actualizado" : "Vehículo registrado");
-    }
-
-    function deleteVehicle(id) {
-      if (!confirm("¿Eliminar este vehículo y su historial de mantenciones?")) return;
-      db.vehicles = db.vehicles.filter(v => v.id !== id);
-      db.maintenances = db.maintenances.filter(m => m.vehicleId !== id);
-      saveDB();
-      renderCurrentTab();
-      showToast("Vehículo eliminado", "danger");
-    }
-
-    /* =====================================================================
-       CRUD: MANTENCIONES / PRESUPUESTOS
-    ===================================================================== */
-    function renderQuickServices() {
-      const f = (document.getElementById("quick-service-filter").value || "").toLowerCase();
-      const items = QUICK_SERVICES.filter(s => !f || s.desc.toLowerCase().includes(f) || s.category.toLowerCase().includes(f));
-      document.getElementById("quick-services-container").innerHTML = items.map(s => `
-        <button type="button" onclick='addMaintItemRow(${JSON.stringify(s)})' class="px-2.5 py-1 rounded-lg surface-card hover:border-blue-500 text-xs transition flex items-center gap-1.5">
-          <i class="fa-solid fa-plus text-blue-500 text-[10px]"></i>
-          <span>${s.desc}</span>
-        </button>
-      `).join("");
-    }
-
-    function addMaintItemRow(item = null) {
-      const tbody = document.getElementById("maint-items-body");
-      const tr = document.createElement("tr");
-      tr.className = "item-row";
-      const cat = item?.category || "Repuesto";
-      const desc = item?.desc || "";
-      const qty = item?.qty || 1;
-      const price = item?.price ?? item?.unitPrice ?? 0;
-
+    // Items de presupuesto
+    function addItemRow(item = { categoria: 'Repuesto', descripcion: '', cantidad: 1, precio: 0 }) {
+      const tr = document.createElement('tr');
       tr.innerHTML = `
-        <td class="p-2">
-          <select class="row-cat w-full px-2 py-1.5 rounded-lg input-field text-xs">
-            ${ITEM_CATEGORIES.map(c => `<option value="${c}" ${c === cat ? 'selected' : ''}>${c}</option>`).join("")}
+        <td>
+          <select class="item-cat">
+            <option ${item.categoria === 'Repuesto' ? 'selected' : ''}>Repuesto</option>
+            <option ${item.categoria === 'Material / Lubricante' ? 'selected' : ''}>Material / Lubricante</option>
+            <option ${item.categoria === 'Pieza / Equipo' ? 'selected' : ''}>Pieza / Equipo</option>
+            <option ${item.categoria === 'Mano de Obra' ? 'selected' : ''}>Mano de Obra</option>
           </select>
         </td>
-        <td class="p-2">
-          <input type="text" required value="${desc.replace(/"/g, '&quot;')}" placeholder="Ej: Filtro de aceite original" class="row-desc w-full px-2.5 py-1.5 rounded-lg input-field text-xs" />
-        </td>
-        <td class="p-2">
-          <input type="number" min="0.1" step="any" value="${qty}" oninput="recalcTotals()" class="row-qty w-full px-2 py-1.5 rounded-lg input-field text-xs text-center" />
-        </td>
-        <td class="p-2">
-          <input type="number" min="0" value="${price}" oninput="recalcTotals()" class="row-price w-full px-2 py-1.5 rounded-lg input-field text-xs text-right" />
-        </td>
-        <td class="p-2 text-right font-semibold text-xs row-subtotal">$0</td>
-        <td class="p-2 text-center">
-          <button type="button" onclick="this.closest('tr').remove(); recalcTotals();" class="text-rose-500 hover:opacity-75 p-1"><i class="fa-solid fa-xmark"></i></button>
-        </td>
+        <td><input type="text" class="item-desc" value="${item.descripcion || ''}" placeholder="Ej. Aceite 5W-30 sintético 6L" /></td>
+        <td><input type="number" class="item-cant" min="0" step="0.5" value="${item.cantidad ?? 1}" /></td>
+        <td><input type="number" class="item-precio" min="0" value="${item.precio ?? 0}" /></td>
+        <td class="text-right item-sub">$0</td>
+        <td><button type="button" class="btn btn-sm btn-danger btn-del-row">✕</button></td>
       `;
-      tbody.appendChild(tr);
+      tr.querySelector('.btn-del-row').addEventListener('click', () => {
+        tr.remove();
+        recalcTotals();
+      });
+      tr.querySelectorAll('input').forEach(inp => inp.addEventListener('input', recalcTotals));
+      document.getElementById('tbodyItems').appendChild(tr);
       recalcTotals();
+    }
+
+    function getItemsFromForm() {
+      const rows = Array.from(document.querySelectorAll('#tbodyItems tr'));
+      return rows.map(tr => ({
+        categoria: tr.querySelector('.item-cat').value,
+        descripcion: tr.querySelector('.item-desc').value.trim(),
+        cantidad: parseFloat(tr.querySelector('.item-cant').value) || 0,
+        precio: parseFloat(tr.querySelector('.item-precio').value) || 0
+      })).filter(i => i.descripcion || i.precio > 0);
     }
 
     function recalcTotals() {
       let subtotal = 0;
-      document.querySelectorAll("#maint-items-body .item-row").forEach(tr => {
-        const qty = Number(tr.querySelector(".row-qty").value) || 0;
-        const price = Number(tr.querySelector(".row-price").value) || 0;
-        const sub = qty * price;
+      document.querySelectorAll('#tbodyItems tr').forEach(tr => {
+        const cant = parseFloat(tr.querySelector('.item-cant').value) || 0;
+        const precio = parseFloat(tr.querySelector('.item-precio').value) || 0;
+        const sub = cant * precio;
         subtotal += sub;
-        tr.querySelector(".row-subtotal").textContent = fmtCLP(sub);
+        tr.querySelector('.item-sub').textContent = clp(sub);
       });
-      const discount = Math.max(0, Number(document.getElementById("maint-discount").value) || 0);
-      const net = Math.max(0, subtotal - discount);
-      const includeIva = document.getElementById("maint-include-iva").checked;
-      const iva = includeIva ? Math.round(net * 0.19) : 0;
-      document.getElementById("calc-subtotal").textContent = fmtCLP(subtotal);
-      document.getElementById("calc-iva").textContent = fmtCLP(iva);
-      document.getElementById("calc-total").textContent = fmtCLP(net + iva);
+      const desc = parseFloat(document.getElementById('mantDescuento').value) || 0;
+      const neto = Math.max(0, subtotal - desc);
+      const incIva = document.getElementById('mantIncluirIva').checked;
+      const iva = incIva ? Math.round(neto * 0.19) : 0;
+      const total = neto + iva;
+      document.getElementById('totSubtotal').textContent = clp(subtotal);
+      document.getElementById('totIva').textContent = clp(iva);
+      document.getElementById('totFinal').textContent = clp(total);
+      return { subtotal, desc, incIva, iva, total };
     }
 
-    function onSelectMaintVehicle() {
-      const vid = document.getElementById("maint-vehicle-id").value;
-      const v = db.vehicles.find(x => x.id === vid);
-      if (v && !document.getElementById("maint-id").value) {
-        document.getElementById("maint-km").value = v.km;
-        calcNextKm();
+    document.getElementById('btnAddItem').addEventListener('click', () => addItemRow());
+    document.getElementById('mantDescuento').addEventListener('input', recalcTotals);
+    document.getElementById('mantIncluirIva').addEventListener('change', recalcTotals);
+    document.getElementById('mantKm').addEventListener('input', e => {
+      const km = parseInt(e.target.value, 10);
+      if (!isNaN(km) && !document.getElementById('mantId').value) {
+        document.getElementById('mantProximoKm').value = km + 10000;
       }
+    });
+
+    // Render general
+    function renderAll() {
+      document.getElementById('headerWorkshopName').textContent = (db.config.nombre || 'MI TALLER MECÁNICO').toUpperCase();
+      document.getElementById('cfgNombre').value = db.config.nombre || '';
+      document.getElementById('cfgTelefono').value = db.config.telefono || '';
+      document.getElementById('cfgEmail').value = db.config.email || '';
+      document.getElementById('cfgDireccion').value = db.config.direccion || '';
+
+      // KPIs
+      document.getElementById('kpiClientes').textContent = db.clientes.length;
+      document.getElementById('kpiVehiculos').textContent = db.vehiculos.length;
+      document.getElementById('kpiMantenciones').textContent = db.mantenciones.length;
+      const totalAcum = db.mantenciones.reduce((acc, m) => acc + (Number(m.total) || 0), 0);
+      document.getElementById('kpiTotal').textContent = clp(totalAcum);
+
+      // Selects
+      const selCli = document.getElementById('vehClienteId');
+      selCli.innerHTML = db.clientes.map(c => `<option value="${c.id}">${c.nombre}</option>`).join('');
+      const selVeh = document.getElementById('mantVehiculoId');
+      selVeh.innerHTML = db.vehiculos.map(v => {
+        const c = db.clientes.find(x => x.id === v.clienteId);
+        return `<option value="${v.id}">${v.patente} — ${v.marca} ${v.modelo} (${c ? c.nombre : 'Sin cliente'})</option>`;
+      }).join('');
+
+      // Tabla Clientes
+      document.getElementById('tbodyClientes').innerHTML = db.clientes.map(c => {
+        const nVeh = db.vehiculos.filter(v => v.clienteId === c.id).length;
+        return `
+          <tr>
+            <td><strong>${c.nombre}</strong></td>
+            <td>${c.rut || '-'}</td>
+            <td>${c.telefono || '-'}</td>
+            <td>${c.email || '-'}</td>
+            <td><span class="badge">${nVeh}</span></td>
+            <td>
+              <button class="btn btn-sm" onclick="editCliente('${c.id}')">Editar</button>
+              <button class="btn btn-sm btn-danger" onclick="delCliente('${c.id}')">Borrar</button>
+            </td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="6">Sin clientes registrados.</td></tr>';
+
+      // Tabla Vehículos
+      document.getElementById('tbodyVehiculos').innerHTML = db.vehiculos.map(v => {
+        const c = db.clientes.find(x => x.id === v.clienteId);
+        return `
+          <tr>
+            <td><strong>${v.patente}</strong></td>
+            <td>${v.marca} ${v.modelo} ${v.anio || ''}</td>
+            <td>${v.vin || '-'}</td>
+            <td>${c ? c.nombre : '-'}</td>
+            <td>${(Number(v.km) || 0).toLocaleString('es-CL')} km</td>
+            <td>
+              <button class="btn btn-sm" onclick="editVehiculo('${v.id}')">Editar</button>
+              <button class="btn btn-sm btn-danger" onclick="delVehiculo('${v.id}')">Borrar</button>
+            </td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="6">Sin vehículos registrados.</td></tr>';
+
+      // Tabla Mantenciones
+      const mSorted = [...db.mantenciones].sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''));
+      document.getElementById('tbodyMantenciones').innerHTML = mSorted.map(m => {
+        const v = db.vehiculos.find(x => x.id === m.vehiculoId);
+        const c = v ? db.clientes.find(x => x.id === v.clienteId) : null;
+        const resumen = (m.checklist || []).slice(0, 3).join(', ') + ((m.checklist || []).length > 3 ? ` (+${m.checklist.length - 3})` : '');
+        return `
+          <tr>
+            <td>${m.fecha}</td>
+            <td>${c ? c.nombre : '-'}</td>
+            <td>${v ? `<strong>${v.patente}</strong> ${v.marca} ${v.modelo}` : '-'}</td>
+            <td>${(Number(m.km) || 0).toLocaleString('es-CL')} km</td>
+            <td style="max-width:240px;">${resumen || m.otros || '-'}</td>
+            <td class="text-right"><strong>${clp(m.total)}</strong></td>
+            <td style="white-space:nowrap;">
+              <button class="btn btn-sm btn-primary" onclick="verFicha('${m.id}')">PDF</button>
+              <button class="btn btn-sm btn-ok" onclick="enviarWhatsApp('${m.id}')">WA</button>
+              <button class="btn btn-sm" onclick="editMant('${m.id}')">Editar</button>
+              <button class="btn btn-sm btn-danger" onclick="delMant('${m.id}')">✕</button>
+            </td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="7">Sin mantenciones registradas.</td></tr>';
+
+      // Alertas Dashboard
+      const alertas = [];
+      db.vehiculos.forEach(v => {
+        const hist = db.mantenciones.filter(m => m.vehiculoId === v.id).sort((a, b) => (b.km || 0) - (a.km || 0));
+        if (!hist.length) return;
+        const ult = hist[0];
+        const diff = (ult.proximoKm || (ult.km + 10000)) - (v.km || ult.km);
+        let estado = '<span class="badge badge-ok">Al día</span>';
+        if (diff <= 0) estado = '<span class="badge badge-danger">Vencida</span>';
+        else if (diff <= 1500) estado = '<span class="badge badge-warn">Próxima</span>';
+        const c = db.clientes.find(x => x.id === v.clienteId);
+        alertas.push({ v, c, ult, estado });
+      });
+      document.getElementById('alertCount').textContent = alertas.length;
+      document.getElementById('tbodyAlertas').innerHTML = alertas.map(a => `
+        <tr>
+          <td>${a.c ? a.c.nombre : '-'}</td>
+          <td><strong>${a.v.patente}</strong> — ${a.v.marca} ${a.v.modelo}</td>
+          <td>${(Number(a.ult.km) || 0).toLocaleString('es-CL')} km</td>
+          <td>${(Number(a.ult.proximoKm) || 0).toLocaleString('es-CL')} km</td>
+          <td>${a.estado}</td>
+          <td><button class="btn btn-sm btn-ok" onclick="enviarWhatsApp('${a.ult.id}')">WhatsApp</button></td>
+        </tr>
+      `).join('') || '<tr><td colspan="6">Sin alertas registradas.</td></tr>';
     }
 
-    function calcNextKm() {
-      const km = Number(document.getElementById("maint-km").value) || 0;
-      document.getElementById("maint-next-km").value = km + (Number(db.settings.defaultNextKm) || 10000);
-    }
+    // CRUD Clientes
+    document.getElementById('formCliente').addEventListener('submit', e => {
+      e.preventDefault();
+      const id = document.getElementById('cliId').value || genId('cli');
+      const obj = {
+        id,
+        nombre: document.getElementById('cliNombre').value.trim(),
+        rut: document.getElementById('cliRut').value.trim(),
+        telefono: document.getElementById('cliTelefono').value.trim(),
+        email: document.getElementById('cliEmail').value.trim(),
+        direccion: document.getElementById('cliDireccion').value.trim()
+      };
+      const idx = db.clientes.findIndex(x => x.id === id);
+      if (idx >= 0) db.clientes[idx] = obj; else db.clientes.push(obj);
+      saveData();
+      e.target.reset();
+      document.getElementById('cliId').value = '';
+      renderAll();
+      showToast('Cliente guardado');
+    });
+    document.getElementById('btnCancelCli').addEventListener('click', () => {
+      document.getElementById('formCliente').reset();
+      document.getElementById('cliId').value = '';
+    });
+    window.editCliente = id => {
+      const c = db.clientes.find(x => x.id === id);
+      if (!c) return;
+      document.getElementById('cliId').value = c.id;
+      document.getElementById('cliNombre').value = c.nombre;
+      document.getElementById('cliRut').value = c.rut || '';
+      document.getElementById('cliTelefono').value = c.telefono || '';
+      document.getElementById('cliEmail').value = c.email || '';
+      document.getElementById('cliDireccion').value = c.direccion || '';
+    };
+    window.delCliente = id => {
+      if (!confirm('¿Eliminar cliente y sus vehículos asociados?')) return;
+      const vehIds = db.vehiculos.filter(v => v.clienteId === id).map(v => v.id);
+      db.clientes = db.clientes.filter(c => c.id !== id);
+      db.vehiculos = db.vehiculos.filter(v => v.clienteId !== id);
+      db.mantenciones = db.mantenciones.filter(m => !vehIds.includes(m.vehiculoId));
+      saveData();
+      renderAll();
+      showToast('Cliente eliminado');
+    };
 
-    function calcNextDate() {
-      const dateStr = document.getElementById("maint-date").value;
-      if (!dateStr) return;
-      const d = new Date(dateStr + "T12:00:00");
-      d.setMonth(d.getMonth() + (Number(db.settings.defaultNextMonths) || 6));
-      document.getElementById("maint-next-date").value = d.toISOString().split("T")[0];
-    }
+    // CRUD Vehículos
+    document.getElementById('formVehiculo').addEventListener('submit', e => {
+      e.preventDefault();
+      const id = document.getElementById('vehId').value || genId('veh');
+      const obj = {
+        id,
+        clienteId: document.getElementById('vehClienteId').value,
+        patente: document.getElementById('vehPatente').value.trim().toUpperCase(),
+        marca: document.getElementById('vehMarca').value.trim(),
+        modelo: document.getElementById('vehModelo').value.trim(),
+        anio: document.getElementById('vehAnio').value.trim(),
+        combustible: document.getElementById('vehCombustible').value,
+        km: parseInt(document.getElementById('vehKm').value, 10) || 0,
+        vin: document.getElementById('vehVin').value.trim().toUpperCase()
+      };
+      const idx = db.vehiculos.findIndex(x => x.id === id);
+      if (idx >= 0) db.vehiculos[idx] = obj; else db.vehiculos.push(obj);
+      saveData();
+      e.target.reset();
+      document.getElementById('vehId').value = '';
+      renderAll();
+      showToast('Vehículo guardado');
+    });
+    document.getElementById('btnCancelVeh').addEventListener('click', () => {
+      document.getElementById('formVehiculo').reset();
+      document.getElementById('vehId').value = '';
+    });
+    window.editVehiculo = id => {
+      const v = db.vehiculos.find(x => x.id === id);
+      if (!v) return;
+      document.getElementById('vehId').value = v.id;
+      document.getElementById('vehClienteId').value = v.clienteId;
+      document.getElementById('vehPatente').value = v.patente;
+      document.getElementById('vehMarca').value = v.marca;
+      document.getElementById('vehModelo').value = v.modelo;
+      document.getElementById('vehAnio').value = v.anio || '';
+      document.getElementById('vehCombustible').value = v.combustible || 'Diésel';
+      document.getElementById('vehKm').value = v.km || 0;
+      document.getElementById('vehVin').value = v.vin || '';
+    };
+    window.delVehiculo = id => {
+      if (!confirm('¿Eliminar vehículo y sus mantenciones?')) return;
+      db.vehiculos = db.vehiculos.filter(v => v.id !== id);
+      db.mantenciones = db.mantenciones.filter(m => m.vehiculoId !== id);
+      saveData();
+      renderAll();
+      showToast('Vehículo eliminado');
+    };
 
-    function openMaintenanceModal(id = null, preselectVehicleId = null) {
-      if (!db.vehicles.length) {
-        showToast("Primero debes registrar un vehículo", "warn");
-        openVehicleModal();
-        return;
-      }
-      document.getElementById("form-maintenance").reset();
-      document.getElementById("maint-id").value = "";
-      document.getElementById("maint-items-body").innerHTML = "";
-      document.getElementById("quick-service-filter").value = "";
-      renderQuickServices();
-
-      document.getElementById("maint-vehicle-id").innerHTML = db.vehicles.map(v => {
-        const c = db.clients.find(x => x.id === v.clientId);
-        return `<option value="${v.id}">${v.plate} — ${v.brand} ${v.model} (${c?.name || 'Sin cliente'})</option>`;
-      }).join("");
-
-      document.getElementById("modal-maintenance-title").textContent = id ? "Editar Mantención / Presupuesto" : "Nueva Mantención / Presupuesto";
-
-      if (id) {
-        const m = db.maintenances.find(x => x.id === id);
-        if (m) {
-          document.getElementById("maint-id").value = m.id;
-          document.getElementById("maint-vehicle-id").value = m.vehicleId;
-          document.getElementById("maint-status").value = m.status || "Realizada";
-          document.getElementById("maint-date").value = m.date;
-          document.getElementById("maint-km").value = m.km;
-          document.getElementById("maint-next-km").value = m.nextKm || "";
-          document.getElementById("maint-next-date").value = m.nextDate || "";
-          document.getElementById("maint-notes").value = m.notes || "";
-          document.getElementById("maint-discount").value = m.discount || 0;
-          document.getElementById("maint-include-iva").checked = !!m.includeIva;
-          (m.items || []).forEach(it => addMaintItemRow(it));
-        }
-      } else {
-        document.getElementById("maint-date").value = new Date().toISOString().split("T")[0];
-        if (preselectVehicleId) document.getElementById("maint-vehicle-id").value = preselectVehicleId;
-        onSelectMaintVehicle();
-        calcNextDate();
-        addMaintItemRow({ category: "Material/Lubricante", desc: "Aceite motor sintético 5W-30 (4L)", qty: 1, unitPrice: 32000 });
-        addMaintItemRow({ category: "Repuesto", desc: "Filtro de aceite", qty: 1, unitPrice: 8500 });
-        addMaintItemRow({ category: "Mano de Obra", desc: "Mano de obra mantención / cambio de aceite", qty: 1, unitPrice: 25000 });
-      }
+    // CRUD Mantenciones
+    function resetMantForm() {
+      document.getElementById('formMant').reset();
+      document.getElementById('mantId').value = '';
+      document.getElementById('mantFecha').value = new Date().toISOString().slice(0, 10);
+      document.querySelectorAll('.chk-repuesto').forEach(ch => ch.checked = false);
+      document.getElementById('tbodyItems').innerHTML = '';
+      addItemRow({ categoria: 'Mano de Obra', descripcion: '', cantidad: 1, precio: 0 });
       recalcTotals();
-      openModal("modal-maintenance");
     }
+    document.getElementById('btnNuevaMant').addEventListener('click', resetMantForm);
 
-    function saveMaintenance(e) {
+    document.getElementById('formMant').addEventListener('submit', e => {
       e.preventDefault();
-      const items = [];
-      document.querySelectorAll("#maint-items-body .item-row").forEach(tr => {
-        const desc = tr.querySelector(".row-desc").value.trim();
-        if (!desc) return;
-        items.push({
-          category: tr.querySelector(".row-cat").value,
-          desc,
-          qty: Number(tr.querySelector(".row-qty").value) || 1,
-          unitPrice: Number(tr.querySelector(".row-price").value) || 0
-        });
-      });
-      if (!items.length) {
-        showToast("Agrega al menos un ítem al detalle", "warn");
-        return;
-      }
-
-      const id = document.getElementById("maint-id").value;
-      const vehicleId = document.getElementById("maint-vehicle-id").value;
-      const km = Number(document.getElementById("maint-km").value) || 0;
-      const status = document.getElementById("maint-status").value;
-
-      const data = {
-        id: id || uid(),
-        vehicleId,
-        status,
-        date: document.getElementById("maint-date").value,
+      const id = document.getElementById('mantId').value || genId('mant');
+      const vehiculoId = document.getElementById('mantVehiculoId').value;
+      const km = parseInt(document.getElementById('mantKm').value, 10) || 0;
+      const proximoKm = parseInt(document.getElementById('mantProximoKm').value, 10) || (km + 10000);
+      const checklist = Array.from(document.querySelectorAll('.chk-repuesto:checked')).map(ch => ch.value);
+      const { desc, incIva, total } = recalcTotals();
+      const obj = {
+        id,
+        vehiculoId,
+        fecha: document.getElementById('mantFecha').value,
         km,
-        nextKm: Number(document.getElementById("maint-next-km").value) || null,
-        nextDate: document.getElementById("maint-next-date").value || null,
-        notes: document.getElementById("maint-notes").value.trim(),
-        discount: Number(document.getElementById("maint-discount").value) || 0,
-        includeIva: document.getElementById("maint-include-iva").checked,
-        items
+        proximoKm,
+        checklist,
+        otros: document.getElementById('mantOtros').value.trim(),
+        comentarios: document.getElementById('mantComentarios').value.trim(),
+        items: getItemsFromForm(),
+        descuento: desc,
+        incluirIva: incIva,
+        total
       };
+      const idx = db.mantenciones.findIndex(x => x.id === id);
+      if (idx >= 0) db.mantenciones[idx] = obj; else db.mantenciones.push(obj);
+      const v = db.vehiculos.find(x => x.id === vehiculoId);
+      if (v && km > (v.km || 0)) v.km = km;
+      saveData();
+      resetMantForm();
+      renderAll();
+      showToast('Mantención guardada');
+    });
 
-      if (id) {
-        const idx = db.maintenances.findIndex(x => x.id === id);
-        if (idx !== -1) db.maintenances[idx] = data;
-      } else {
-        db.maintenances.push(data);
-      }
+    window.editMant = id => {
+      const m = db.mantenciones.find(x => x.id === id);
+      if (!m) return;
+      document.getElementById('mantId').value = m.id;
+      document.getElementById('mantVehiculoId').value = m.vehiculoId;
+      document.getElementById('mantFecha').value = m.fecha;
+      document.getElementById('mantKm').value = m.km;
+      document.getElementById('mantProximoKm').value = m.proximoKm || (m.km + 10000);
+      document.getElementById('mantOtros').value = m.otros || '';
+      document.getElementById('mantComentarios').value = m.comentarios || '';
+      document.getElementById('mantDescuento').value = m.descuento || 0;
+      document.getElementById('mantIncluirIva').checked = !!m.incluirIva;
+      document.querySelectorAll('.chk-repuesto').forEach(ch => {
+        ch.checked = (m.checklist || []).includes(ch.value);
+      });
+      document.getElementById('tbodyItems').innerHTML = '';
+      (m.items && m.items.length ? m.items : [{ categoria: 'Mano de Obra', descripcion: '', cantidad: 1, precio: 0 }]).forEach(addItemRow);
+      recalcTotals();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
 
-      // Actualizar kilometraje actual del vehículo si es mayor
-      if (status === "Realizada") {
-        const v = db.vehicles.find(x => x.id === vehicleId);
-        if (v && km > (Number(v.km) || 0)) v.km = km;
-      }
+    window.delMant = id => {
+      if (!confirm('¿Eliminar este registro de mantención?')) return;
+      db.mantenciones = db.mantenciones.filter(m => m.id !== id);
+      saveData();
+      renderAll();
+      showToast('Registro eliminado');
+    };
 
-      saveDB();
-      closeModal("modal-maintenance");
-      renderCurrentTab();
-      showToast(id ? "Registro actualizado" : "Mantención guardada");
-    }
+    // Ficha Imprimible PDF
+    window.verFicha = id => {
+      const m = db.mantenciones.find(x => x.id === id);
+      if (!m) return;
+      const v = db.vehiculos.find(x => x.id === m.vehiculoId) || {};
+      const c = db.clientes.find(x => x.id === v.clienteId) || {};
+      const subtotal = (m.items || []).reduce((s, it) => s + (it.cantidad * it.precio), 0);
+      const neto = Math.max(0, subtotal - (m.descuento || 0));
+      const iva = m.incluirIva ? Math.round(neto * 0.19) : 0;
 
-    function deleteMaintenance(id) {
-      if (!confirm("¿Eliminar este registro de mantención/presupuesto?")) return;
-      db.maintenances = db.maintenances.filter(m => m.id !== id);
-      saveDB();
-      renderCurrentTab();
-      showToast("Registro eliminado", "danger");
-    }
+      document.getElementById('printArea').innerHTML = `
+        <div class="print-header">
+          <div>
+            <h2>${db.config.nombre || 'Mi Taller Mecánico'}</h2>
+            <div style="font-size:0.82rem; color:#475569;">
+              ${db.config.direccion || ''} ${db.config.telefono ? '• ' + db.config.telefono : ''} ${db.config.email ? '• ' + db.config.email : ''}
+            </div>
+          </div>
+          <div style="text-align:right; font-size:0.85rem;">
+            <strong>FICHA DE MANTENCIÓN</strong><br/>
+            Fecha: ${m.fecha}
+          </div>
+        </div>
 
-    /* =====================================================================
-       CONFIGURACIÓN Y RESPALDO JSON
-    ===================================================================== */
-    function openSettingsModal() {
-      document.getElementById("set-name").value = db.settings.name || "";
-      document.getElementById("set-phone").value = db.settings.phone || "";
-      document.getElementById("set-rut").value = db.settings.rut || "";
-      document.getElementById("set-address").value = db.settings.address || "";
-      document.getElementById("set-next-km").value = db.settings.defaultNextKm || 10000;
-      document.getElementById("set-next-months").value = db.settings.defaultNextMonths || 6;
-      openModal("modal-settings");
-    }
+        <div class="print-grid">
+          <div class="print-box">
+            <strong>Cliente:</strong> ${c.nombre || '-'}<br/>
+            <strong>RUT:</strong> ${c.rut || '-'}<br/>
+            <strong>Teléfono:</strong> ${c.telefono || '-'}<br/>
+            <strong>Email:</strong> ${c.email || '-'}
+          </div>
+          <div class="print-box">
+            <strong>Vehículo:</strong> ${v.marca || ''} ${v.modelo || ''} ${v.anio || ''}<br/>
+            <strong>Patente:</strong> ${v.patente || '-'} | <strong>VIN:</strong> ${v.vin || '-'}<br/>
+            <strong>Km Ingreso:</strong> ${(Number(m.km) || 0).toLocaleString('es-CL')} km<br/>
+            <strong>Próximo Cambio:</strong> ${(Number(m.proximoKm) || 0).toLocaleString('es-CL')} km
+          </div>
+        </div>
 
-    function saveSettings(e) {
+        <div class="print-box" style="margin-bottom:10px;">
+          <strong>Repuestos / Trabajos Realizados (Checklist):</strong>
+          <div class="chips">
+            ${(m.checklist || []).length ? m.checklist.map(x => `<span class="chip">✔ ${x}</span>`).join('') : '<span style="font-size:0.82rem;">Sin ítems marcados</span>'}
+          </div>
+          ${m.otros ? `<p style="margin:8px 0 0; font-size:0.85rem;"><strong>Otros repuestos / detalle:</strong> ${m.otros}</p>` : ''}
+          ${m.comentarios ? `<p style="margin:6px 0 0; font-size:0.85rem;"><strong>Comentarios técnicos:</strong> ${m.comentarios}</p>` : ''}
+        </div>
+
+        <table style="margin-bottom:10px;">
+          <thead>
+            <tr>
+              <th>Categoría</th>
+              <th>Descripción</th>
+              <th class="text-right">Cant.</th>
+              <th class="text-right">Unitario</th>
+              <th class="text-right">Subtotal</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${(m.items || []).map(it => `
+              <tr>
+                <td>${it.categoria}</td>
+                <td>${it.descripcion}</td>
+                <td class="text-right">${it.cantidad}</td>
+                <td class="text-right">${clp(it.precio)}</td>
+                <td class="text-right">${clp(it.cantidad * it.precio)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+
+        <div style="text-align:right; font-size:0.9rem;">
+          Subtotal: ${clp(subtotal)}<br/>
+          ${m.descuento ? `Descuento: -${clp(m.descuento)}<br/>` : ''}
+          ${m.incluirIva ? `IVA informativo (19%): ${clp(iva)}<br/>` : ''}
+          <strong style="font-size:1.15rem; color:#1e3a8a;">TOTAL: ${clp(m.total)}</strong>
+        </div>
+      `;
+      document.getElementById('modalPrint').classList.add('open');
+    };
+
+    document.getElementById('btnCloseModal').addEventListener('click', () => {
+      document.getElementById('modalPrint').classList.remove('open');
+    });
+    document.getElementById('btnPrintNow').addEventListener('click', () => window.print());
+
+    // WhatsApp
+    window.enviarWhatsApp = id => {
+      const m = db.mantenciones.find(x => x.id === id);
+      if (!m) return;
+      const v = db.vehiculos.find(x => x.id === m.vehiculoId) || {};
+      const c = db.clientes.find(x => x.id === v.clienteId) || {};
+      const phone = (c.telefono || '').replace(/[^\d]/g, '');
+      const msg = [
+        `*${db.config.nombre || 'Mi Taller Mecánico'}*`,
+        `Hola ${c.nombre || 'cliente'}, te comparto el resumen de tu mantención:`,
+        `Vehículo: ${v.marca || ''} ${v.modelo || ''} (${v.patente || ''})`,
+        `Fecha: ${m.fecha} | Km: ${(Number(m.km) || 0).toLocaleString('es-CL')} km`,
+        `Próximo cambio: ${(Number(m.proximoKm) || 0).toLocaleString('es-CL')} km`,
+        (m.checklist || []).length ? `Trabajos/Repuestos: ${m.checklist.join(', ')}` : '',
+        m.otros ? `Detalle: ${m.otros}` : '',
+        m.comentarios ? `Observaciones: ${m.comentarios}` : '',
+        `*Total: ${clp(m.total)}*`
+      ].filter(Boolean).join('\n');
+      const url = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank');
+    };
+
+    // Buscador global
+    document.getElementById('globalSearch').addEventListener('input', e => {
+      const q = e.target.value.trim().toLowerCase();
+      const box = document.getElementById('globalSearchResults');
+      if (!q) { box.innerHTML = ''; return; }
+      const vehMatches = db.vehiculos.filter(v => {
+        const c = db.clientes.find(x => x.id === v.clienteId);
+        const hay = `${v.patente} ${v.marca} ${v.modelo} ${v.vin} ${c ? c.nombre + ' ' + c.rut + ' ' + c.telefono : ''}`.toLowerCase();
+        return hay.includes(q);
+      });
+      box.innerHTML = vehMatches.map(v => {
+        const c = db.clientes.find(x => x.id === v.clienteId);
+        return `<div style="padding:8px; border:1px solid var(--border); border-radius:8px; margin-bottom:6px;">
+          <strong>${v.patente}</strong> — ${v.marca} ${v.modelo} (${(Number(v.km)||0).toLocaleString('es-CL')} km)
+          <div style="font-size:0.82rem; color:var(--text-muted);">Cliente: ${c ? c.nombre : '-'} ${c && c.telefono ? '• ' + c.telefono : ''}</div>
+        </div>`;
+      }).join('') || '<div style="color:var(--text-muted); font-size:0.86rem;">Sin resultados para esa búsqueda.</div>';
+    });
+
+    // Configuración
+    document.getElementById('formConfig').addEventListener('submit', e => {
       e.preventDefault();
-      db.settings = {
-        name: document.getElementById("set-name").value.trim(),
-        phone: document.getElementById("set-phone").value.trim(),
-        rut: document.getElementById("set-rut").value.trim(),
-        address: document.getElementById("set-address").value.trim(),
-        defaultNextKm: Number(document.getElementById("set-next-km").value) || 10000,
-        defaultNextMonths: Number(document.getElementById("set-next-months").value) || 6
+      db.config = {
+        nombre: document.getElementById('cfgNombre').value.trim() || 'Mi Taller Mecánico',
+        telefono: document.getElementById('cfgTelefono').value.trim(),
+        email: document.getElementById('cfgEmail').value.trim(),
+        direccion: document.getElementById('cfgDireccion').value.trim()
       };
-      saveDB();
-      closeModal("modal-settings");
-      renderCurrentTab();
-      showToast("Configuración guardada");
-    }
+      saveData();
+      renderAll();
+      showToast('Configuración guardada');
+    });
 
-    function exportBackup() {
-      const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `respaldo-taller-${new Date().toISOString().split("T")[0]}.json`;
+    // Exportar / Importar JSON
+    document.getElementById('btnExportJson').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `respaldo_taller_${new Date().toISOString().slice(0,10)}.json`;
       a.click();
-      URL.revokeObjectURL(url);
-      showToast("Respaldo JSON descargado");
-    }
+      showToast('Respaldo JSON descargado');
+    });
 
-    function importBackup(event) {
-      const file = event.target.files[0];
+    document.getElementById('inputImportJson').addEventListener('change', e => {
+      const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = (e) => {
+      reader.onload = () => {
         try {
-          const parsed = JSON.parse(e.target.result);
-          if (!parsed.clients || !parsed.vehicles || !parsed.maintenances) throw new Error("Formato inválido");
-          db = parsed;
-          saveDB();
-          renderCurrentTab();
-          showToast("Respaldo restaurado correctamente");
-        } catch (err) {
-          showToast("Error al importar el archivo JSON", "danger");
+          const parsed = JSON.parse(reader.result);
+          if (parsed.clientes && parsed.vehiculos && parsed.mantenciones) {
+            db = { ...structuredClone(DEFAULT_DATA), ...parsed };
+            saveData();
+            applyTheme(db.theme || 'dark');
+            renderAll();
+            showToast('Datos restaurados desde JSON');
+          } else {
+            alert('El archivo JSON no tiene el formato esperado.');
+          }
+        } catch {
+          alert('No se pudo leer el archivo JSON.');
         }
       };
       reader.readAsText(file);
-      event.target.value = "";
-    }
-
-    /* =====================================================================
-       WHATSAPP E IMPRESIÓN A PDF
-    ===================================================================== */
-    function sendWhatsAppMaint(maintId) {
-      const m = db.maintenances.find(x => x.id === maintId);
-      if (!m) return;
-      const v = db.vehicles.find(x => x.id === m.vehicleId);
-      const c = v ? db.clients.find(x => x.id === v.clientId) : null;
-      const cleanPhone = (c?.phone || "").replace(/\D/g, "");
-      if (!cleanPhone) {
-        showToast("El cliente no tiene teléfono registrado", "warn");
-        return;
-      }
-      const totals = getMaintTotals(m);
-      const lines = [
-        `*${db.settings.name}*`,
-        `${m.status === "Presupuesto" ? "📋 PRESUPUESTO" : "✅ RESUMEN DE MANTENCIÓN"}`,
-        `Cliente: ${c?.name || "-"}`,
-        `Vehículo: ${v?.brand || ""} ${v?.model || ""} (${v?.plate || ""})`,
-        `Fecha: ${fmtDateCL(m.date)} | KM: ${fmtNum(m.km)}`,
-        ``,
-        `*Detalle:*`,
-        ...m.items.map(it => `• ${it.desc} (x${it.qty}): ${fmtCLP(it.qty * it.unitPrice)}`),
-        ``,
-        totals.discount ? `Descuento: -${fmtCLP(totals.discount)}` : null,
-        m.includeIva ? `IVA (19%): ${fmtCLP(totals.iva)}` : null,
-        `*TOTAL: ${fmtCLP(totals.total)}*`,
-        m.nextKm ? `\n🔄 Próximo cambio sugerido: *${fmtNum(m.nextKm)} km*${m.nextDate ? ` o ${fmtDateCL(m.nextDate)}` : ""}` : "",
-        m.notes ? `\nNotas: ${m.notes}` : ""
-      ].filter(Boolean).join("\n");
-
-      window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(lines)}`, "_blank");
-    }
-
-    function sendWhatsAppReminder(vehicleId) {
-      const v = db.vehicles.find(x => x.id === vehicleId);
-      if (!v) return;
-      const c = db.clients.find(x => x.id === v.clientId);
-      const alert = getVehicleAlert(v);
-      const cleanPhone = (c?.phone || "").replace(/\D/g, "");
-      if (!cleanPhone) return;
-      const msg = `Hola ${c.name}, te escribimos de *${db.settings.name}* para recordarte que tu *${v.brand} ${v.model} (${v.plate})* está próximo a su mantención preventiva${alert?.last?.nextKm ? ` (${fmtNum(alert.last.nextKm)} km)` : ""}. ¿Te gustaría agendar una hora?`;
-      window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`, "_blank");
-    }
-
-    function printMaintenance(maintId) {
-      const m = db.maintenances.find(x => x.id === maintId);
-      if (!m) return;
-      const v = db.vehicles.find(x => x.id === m.vehicleId);
-      const c = v ? db.clients.find(x => x.id === v.clientId) : null;
-      const totals = getMaintTotals(m);
-
-      document.getElementById("print-area").innerHTML = `
-        <div style="font-family: Inter, Arial, sans-serif; max-width: 820px; margin: 0 auto; color: #111827;">
-          <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid #1e293b; padding-bottom:14px; margin-bottom:18px;">
-            <div>
-              <h1 style="font-size:22px; font-weight:800; margin:0;">${db.settings.name}</h1>
-              <p style="font-size:12px; color:#475569; margin:4px 0 0 0;">${db.settings.address || ""}</p>
-              <p style="font-size:12px; color:#475569; margin:2px 0 0 0;">${db.settings.rut ? `RUT: ${db.settings.rut} · ` : ""}${db.settings.phone || ""}</p>
-            </div>
-            <div style="text-align:right;">
-              <div style="display:inline-block; background:#e2e8f0; padding:4px 10px; border-radius:6px; font-size:11px; font-weight:700; text-transform:uppercase;">
-                ${m.status === "Presupuesto" ? "Presupuesto al Cliente" : "Comprobante de Mantención"}
-              </div>
-              <p style="font-size:12px; margin:6px 0 0 0;">Fecha: <strong>${fmtDateCL(m.date)}</strong></p>
-            </div>
-          </div>
-
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:18px; font-size:12px;">
-            <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:12px;">
-              <p style="font-weight:700; text-transform:uppercase; font-size:10px; color:#475569; margin:0 0 6px 0;">Datos del Cliente</p>
-              <p style="margin:2px 0;"><strong>${c?.name || "-"}</strong></p>
-              <p style="margin:2px 0;">RUT: ${c?.rut || "-"}</p>
-              <p style="margin:2px 0;">Teléfono: ${c?.phone || "-"}</p>
-            </div>
-            <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:12px;">
-              <p style="font-weight:700; text-transform:uppercase; font-size:10px; color:#475569; margin:0 0 6px 0;">Datos del Vehículo</p>
-              <p style="margin:2px 0;">Patente: <strong>${v?.plate || "-"}</strong></p>
-              <p style="margin:2px 0;">${v ? `${v.brand} ${v.model} (${v.year || "-"})` : "-"} · ${v?.fuel || ""}</p>
-              <p style="margin:2px 0;">KM Ingreso: <strong>${fmtNum(m.km)} km</strong></p>
-            </div>
-          </div>
-
-          <table style="width:100%; border-collapse:collapse; font-size:12px; margin-bottom:18px;">
-            <thead>
-              <tr style="background:#f1f5f9; border-top:1px solid #94a3b8; border-bottom:1px solid #94a3b8;">
-                <th style="text-align:left; padding:8px;">Categoría</th>
-                <th style="text-align:left; padding:8px;">Descripción</th>
-                <th style="text-align:center; padding:8px;">Cant.</th>
-                <th style="text-align:right; padding:8px;">V. Unit.</th>
-                <th style="text-align:right; padding:8px;">Subtotal</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${m.items.map(it => `
-                <tr style="border-bottom:1px solid #e2e8f0;">
-                  <td style="padding:8px;">${it.category}</td>
-                  <td style="padding:8px;">${it.desc}</td>
-                  <td style="text-align:center; padding:8px;">${it.qty}</td>
-                  <td style="text-align:right; padding:8px;">${fmtCLP(it.unitPrice)}</td>
-                  <td style="text-align:right; padding:8px; font-weight:600;">${fmtCLP(it.qty * it.unitPrice)}</td>
-                </tr>
-              `).join("")}
-            </tbody>
-          </table>
-
-          <div style="display:grid; grid-template-columns:1.2fr 0.8fr; gap:18px; align-items:start;">
-            <div style="font-size:12px;">
-              ${m.nextKm || m.nextDate ? `
-                <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:10px; margin-bottom:10px;">
-                  <strong>Próxima Mantención Recomendada:</strong><br/>
-                  ${m.nextKm ? `${fmtNum(m.nextKm)} km` : ""} ${m.nextKm && m.nextDate ? " o " : ""} ${m.nextDate ? fmtDateCL(m.nextDate) : ""}
-                </div>
-              ` : ""}
-              ${m.notes ? `<p style="margin:0;"><strong>Observaciones:</strong><br/>${m.notes}</p>` : ""}
-            </div>
-            <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:12px; font-size:12px;">
-              <div style="display:flex; justify-content:space-between; margin-bottom:5px;"><span>Subtotal:</span><span>${fmtCLP(totals.subtotal)}</span></div>
-              ${totals.discount ? `<div style="display:flex; justify-content:space-between; margin-bottom:5px;"><span>Descuento:</span><span>-${fmtCLP(totals.discount)}</span></div>` : ""}
-              ${m.includeIva ? `<div style="display:flex; justify-content:space-between; margin-bottom:5px;"><span>IVA (19%):</span><span>${fmtCLP(totals.iva)}</span></div>` : ""}
-              <div style="display:flex; justify-content:space-between; border-top:1px solid #94a3b8; padding-top:8px; margin-top:6px; font-size:15px; font-weight:800;">
-                <span>TOTAL:</span><span>${fmtCLP(totals.total)}</span>
-              </div>
-            </div>
-          </div>
-
-          <p style="font-size:10px; color:#64748b; text-align:center; margin-top:28px; border-top:1px solid #e2e8f0; padding-top:8px;">
-            Documento informativo generado por ${db.settings.name}. Gracias por su preferencia.
-          </p>
-        </div>
-      `;
-      window.print();
-    }
-
-    /* =====================================================================
-       INICIALIZACIÓN
-    ===================================================================== */
-    window.addEventListener("DOMContentLoaded", () => {
-      const savedTheme = localStorage.getItem(THEME_KEY);
-      if (savedTheme === "light") document.documentElement.classList.remove("dark");
-      updateThemeIcon();
-      switchTab("dashboard");
+      e.target.value = '';
     });
+
+    // Inicialización
+    initCatalogo();
+    initChecklist();
+    applyTheme(db.theme || 'dark');
+    renderAll();
+    resetMantForm();
   </script>
 </body>
 </html>
