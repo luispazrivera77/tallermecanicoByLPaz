@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mi Taller Mecánico — Control de Mantenciones</title>
+  <link id="appFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23151a22'/%3E%3Cg transform='translate(7,7) scale(0.78)'%3E%3Cpolygon points='10,54 26,6 42,6 26,54' fill='%230ea5e9' stroke='%23ffffff' stroke-width='2'/%3E%3Cpolygon points='28,54 42,14 56,14 42,54' fill='%231e3a8a' stroke='%23ffffff' stroke-width='2'/%3E%3Cpolygon points='44,54 55,22 64,22 53,54' fill='%23ef4444' stroke='%23ffffff' stroke-width='2'/%3E%3C/g%3E%3C/svg%3E" />
   <style>
     :root {
       --bg: #0f1318;
@@ -20,6 +21,9 @@
       --danger: #ef4444;
       --radius: 12px;
       --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      --wm-opacity: 0.11;
+      --wm-stroke: #cbd5e1;
+      --wm-car-fill: #64748b;
     }
 
     html[data-theme="light"] {
@@ -36,6 +40,9 @@
       --warn: #b77409;
       --danger: #c63636;
       --shadow: 0 6px 18px rgba(34, 48, 66, 0.08);
+      --wm-opacity: 0.12;
+      --wm-stroke: #1e3a8a;
+      --wm-car-fill: #475569;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -46,6 +53,26 @@
       color: var(--text);
       line-height: 1.45;
       transition: background 0.2s, color 0.2s;
+      position: relative;
+      min-height: 100vh;
+    }
+
+    /* Fondo tenue con el logo MECÁNICA EXPRESS */
+    .logo-watermark {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      opacity: var(--wm-opacity);
+    }
+    .logo-watermark svg {
+      width: min(84vw, 780px);
+      height: auto;
+      transform: rotate(-5deg);
+      filter: saturate(1.05);
     }
 
     /* Header con textura sutil de plancha diamantada en modo oscuro */
@@ -81,16 +108,21 @@
       gap: 12px;
     }
     .brand-icon {
-      width: 40px;
-      height: 40px;
+      width: 44px;
+      height: 44px;
       border-radius: 10px;
-      background: linear-gradient(135deg, var(--accent), #1e40af);
-      color: #fff;
+      background: #12171f;
+      border: 1px solid var(--border);
       display: grid;
       place-items: center;
-      font-size: 20px;
-      font-weight: 700;
+      overflow: hidden;
       box-shadow: var(--shadow);
+      flex-shrink: 0;
+    }
+    .brand-icon svg {
+      width: 38px;
+      height: 38px;
+      display: block;
     }
     .brand h1 {
       margin: 0;
@@ -140,6 +172,8 @@
     }
 
     .container {
+      position: relative;
+      z-index: 1;
       max-width: 1240px;
       margin: 0 auto;
       padding: 18px 16px 40px;
@@ -534,6 +568,26 @@
       margin-bottom: 12px;
       gap: 12px;
     }
+    .print-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .print-logo-box {
+      width: 56px;
+      height: 56px;
+      border-radius: 10px;
+      background: #12171f;
+      border: 1px solid #cbd5e1;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .print-logo-box svg {
+      width: 48px;
+      height: 48px;
+      display: block;
+    }
     .print-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -590,6 +644,10 @@
       html, body {
         max-width: 100%;
         overflow-x: hidden;
+      }
+
+      .logo-watermark svg {
+        width: 96vw;
       }
 
       .app-header {
@@ -703,7 +761,7 @@
         background: #ffffff !important;
         color: #1a2230 !important;
       }
-      .app-header, .search-drawer, .tabs, .container, .no-print, .toast, .panel-tools {
+      .logo-watermark, .app-header, .search-drawer, .tabs, .container, .no-print, .toast, .panel-tools {
         display: none !important;
       }
       .modal-backdrop {
@@ -733,9 +791,32 @@
 </head>
 <body>
 
+  <!-- Imagen de fondo tenue con el logo MECÁNICA EXPRESS -->
+  <div class="logo-watermark" aria-hidden="true">
+    <svg viewBox="0 0 600 420" role="presentation">
+      <polygon points="95,310 215,55 325,55 205,310" fill="#0ea5e9" stroke="var(--wm-stroke)" stroke-width="6" />
+      <polygon points="222,310 328,105 432,105 326,310" fill="#1e3a8a" stroke="var(--wm-stroke)" stroke-width="6" />
+      <polygon points="342,310 432,150 526,150 436,310" fill="#ef4444" stroke="var(--wm-stroke)" stroke-width="6" />
+      <path d="M88,215 L155,205 L210,165 L350,160 L445,180 L535,198 L530,224 L455,228 L428,255 L215,255 L178,228 L88,228 Z" fill="var(--wm-car-fill)" />
+      <path d="M238,176 L325,176 L355,206 L220,206 Z" fill="var(--bg)" />
+      <path d="M168,236 L208,224 L220,240 L212,262 L182,264 L168,250 Z" fill="var(--wm-stroke)" />
+      <rect x="216" y="241" width="214" height="14" rx="5" fill="var(--wm-stroke)" />
+      <circle cx="445" cy="248" r="24" fill="var(--wm-stroke)" />
+      <circle cx="445" cy="248" r="11" fill="var(--bg)" />
+      <text x="300" y="378" text-anchor="middle" font-family="system-ui, sans-serif" font-style="italic" font-weight="800" font-size="44" letter-spacing="5" fill="var(--wm-stroke)">MECÁNICA EXPRESS</text>
+    </svg>
+  </div>
+
   <header class="app-header" id="appHeader">
     <div class="brand">
-      <div class="brand-icon">🔧</div>
+      <div class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 80 80">
+          <polygon points="8,66 26,12 44,12 26,66" fill="#0ea5e9" stroke="#ffffff" stroke-width="2.5" />
+          <polygon points="29,66 44,22 61,22 46,66" fill="#1e3a8a" stroke="#ffffff" stroke-width="2.5" />
+          <polygon points="49,66 61,32 75,32 63,66" fill="#ef4444" stroke="#ffffff" stroke-width="2.5" />
+          <path d="M10,47 L35,44 L54,46 L72,49 L68,55 L20,55 Z" fill="#ffffff" opacity="0.92" />
+        </svg>
+      </div>
       <div>
         <h1 id="headerWorkshopName">MI TALLER MECÁNICO</h1>
         <p id="headerWorkshopSub">Control de Mantenciones, Repuestos y Presupuestos</p>
@@ -1246,6 +1327,15 @@
       'cardCatalogoPrecios'
     ];
 
+    const LOGO_SVG_MARK = `
+      <svg viewBox="0 0 80 80" aria-hidden="true">
+        <polygon points="8,66 26,12 44,12 26,66" fill="#0ea5e9" stroke="#ffffff" stroke-width="2.5" />
+        <polygon points="29,66 44,22 61,22 46,66" fill="#1e3a8a" stroke="#ffffff" stroke-width="2.5" />
+        <polygon points="49,66 61,32 75,32 63,66" fill="#ef4444" stroke="#ffffff" stroke-width="2.5" />
+        <path d="M10,47 L35,44 L54,46 L72,49 L68,55 L20,55 Z" fill="#ffffff" opacity="0.92" />
+      </svg>
+    `;
+
     const CATALOGO_CHILE = {
       'Chevrolet': ['Colorado', 'Sail', 'Groove', 'Tracker', 'Silverado', 'Onix', 'Captiva'],
       'Toyota': ['Hilux', 'RAV4', 'Yaris', 'Corolla', 'Corolla Cross', 'Fortuner'],
@@ -1463,7 +1553,6 @@
       }
     }
 
-    // Módulos contraíbles / expandibles con persistencia
     function loadCollapsedState() {
       try {
         const raw = localStorage.getItem(COLLAPSE_KEY);
@@ -1645,7 +1734,6 @@
       }
     }
 
-    // Ocultar header y botones en celular (vertical y horizontal) al deslizar; reaparecen al volver al tope
     const mqAutoHideHeader = window.matchMedia(
       '(max-width: 640px), (max-width: 960px) and (orientation: landscape)'
     );
@@ -2121,7 +2209,6 @@
 
       renderCatalogoPrecios();
 
-      // KPIs generales
       const realizadas = db.mantenciones.filter(m => (m.estado || 'Realizada') === 'Realizada');
       const presupuestos = db.mantenciones.filter(m => m.estado === 'Presupuesto');
       const totalRealizado = realizadas.reduce((acc, m) => acc + (Number(m.total) || 0), 0);
@@ -2136,7 +2223,6 @@
 
       renderDashboardMonthly();
 
-      // Selects
       const selCli = document.getElementById('vehClienteId');
       const prevCli = selCli.value;
       selCli.innerHTML = db.clientes.length
@@ -2154,7 +2240,6 @@
         : '<option value="">Registra un vehículo primero</option>';
       if (prevVeh && db.vehiculos.some(v => v.id === prevVeh)) selVeh.value = prevVeh;
 
-      // Tabla Clientes
       document.getElementById('tbodyClientes').innerHTML = db.clientes.map(c => {
         const nVeh = db.vehiculos.filter(v => v.clienteId === c.id).length;
         return `
@@ -2172,7 +2257,6 @@
         `;
       }).join('') || '<tr><td colspan="6">Sin clientes registrados.</td></tr>';
 
-      // Tabla Vehículos
       document.getElementById('tbodyVehiculos').innerHTML = db.vehiculos.map(v => {
         const c = db.clientes.find(x => x.id === v.clienteId);
         return `
@@ -2192,7 +2276,6 @@
 
       renderHistorial();
 
-      // Alertas Dashboard (solo mantenciones realizadas)
       const alertas = [];
       db.vehiculos.forEach(v => {
         const hist = db.mantenciones
@@ -2270,7 +2353,7 @@
       showToast('Cliente eliminado');
     };
 
-    // CRUD Vehículos (con validación de patente duplicada)
+    // CRUD Vehículos
     document.getElementById('formVehiculo').addEventListener('submit', e => {
       e.preventDefault();
       const clienteId = document.getElementById('vehClienteId').value;
@@ -2457,7 +2540,7 @@
       showToast('Registro eliminado');
     };
 
-    // Ficha Imprimible PDF
+    // Ficha Imprimible PDF (incluye logo MECÁNICA EXPRESS)
     window.verFicha = id => {
       const m = db.mantenciones.find(x => x.id === id);
       if (!m) return;
@@ -2470,12 +2553,15 @@
 
       document.getElementById('printArea').innerHTML = `
         <div class="print-header">
-          <div>
-            <h2>${esc(db.config.nombre || 'Mi Taller Mecánico')}</h2>
-            <div style="font-size:0.82rem; color:#475569;">
-              ${esc(db.config.direccion || '')}
-              ${db.config.telefono ? ' • ' + esc(db.config.telefono) : ''}
-              ${db.config.email ? ' • ' + esc(db.config.email) : ''}
+          <div class="print-brand">
+            <div class="print-logo-box">${LOGO_SVG_MARK}</div>
+            <div>
+              <h2>${esc(db.config.nombre || 'Mi Taller Mecánico')}</h2>
+              <div style="font-size:0.82rem; color:#475569;">
+                ${esc(db.config.direccion || '')}
+                ${db.config.telefono ? ' • ' + esc(db.config.telefono) : ''}
+                ${db.config.email ? ' • ' + esc(db.config.email) : ''}
+              </div>
             </div>
           </div>
           <div style="text-align:right; font-size:0.85rem;">
@@ -2585,7 +2671,7 @@
       window.open(url, '_blank');
     };
 
-    // Buscador global universal (clientes, vehículos y mantenciones/presupuestos)
+    // Buscador global universal
     function renderGlobalSearch() {
       const q = globalSearchEl.value.trim().toLowerCase();
       const box = document.getElementById('globalSearchResults');
