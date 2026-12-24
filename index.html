@@ -134,7 +134,7 @@
     }
     .search-drawer-results {
       margin-top: 10px;
-      max-height: 330px; /* ≈ 5 tarjetas visibles con scroll interno */
+      max-height: 330px;
       overflow-y: auto;
       padding-right: 4px;
     }
@@ -173,6 +173,14 @@
     .panel { display: none; }
     .panel.active { display: block; }
 
+    .panel-tools {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
     /* Cards & Grids */
     .card {
       background: var(--bg-card);
@@ -192,6 +200,39 @@
       flex-wrap: wrap;
       border-bottom: 1px solid var(--border);
       padding-bottom: 8px;
+    }
+    .card-title.collapsible {
+      cursor: pointer;
+      user-select: none;
+    }
+    .card.collapsed .card-title {
+      margin-bottom: 0;
+      border-bottom-color: transparent;
+      padding-bottom: 0;
+    }
+    .card.collapsed > :not(.card-title) {
+      display: none !important;
+    }
+    .card-title-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+    }
+    .card-toggle-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--bg-soft);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      transition: transform 0.18s ease;
+    }
+    .card.collapsed .card-toggle-icon {
+      transform: rotate(-90deg);
     }
 
     .kpi-grid {
@@ -344,7 +385,6 @@
     }
     .text-right { text-align: right; }
 
-    /* Contenedor con scroll para listas tipo base de datos (≈ 5 filas visibles) */
     .table-wrap.db-scroll {
       max-height: 295px;
       overflow-y: auto;
@@ -524,10 +564,10 @@
     }
 
     /* === OCULTAMIENTO DEL HEADER AL DESLIZAR (MÓVIL VERTICAL Y HORIZONTAL) === */
-    @media (max-width: 640px), (max-width: 960px) and (orientation: landscape) and (hover: none) and (pointer: coarse) {
+    @media (max-width: 640px), (max-width: 960px) and (orientation: landscape) {
       .app-header {
         position: static;
-        max-height: 360px;
+        max-height: 420px;
         opacity: 1;
         overflow: hidden;
       }
@@ -552,7 +592,6 @@
         overflow-x: hidden;
       }
 
-      /* Header visible al tope; se oculta por completo al deslizar hacia abajo */
       .app-header {
         padding: 12px 14px;
         gap: 10px;
@@ -579,7 +618,6 @@
         padding: 12px 10px 28px;
       }
 
-      /* Pestañas en una sola fila deslizable */
       .tabs {
         flex-wrap: nowrap;
         overflow-x: auto;
@@ -594,7 +632,6 @@
         font-size: 0.82rem;
       }
 
-      /* KPIs y resumen del mes en 2x2 para ahorrar scroll */
       .kpi-grid,
       .month-stats {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -607,7 +644,6 @@
       .kpi-value { font-size: 1.25rem; }
       .month-stat .val { font-size: 1.05rem; }
 
-      /* Ergonomía táctil y evitar zoom automático en iOS */
       input, select, textarea {
         font-size: 16px;
         min-height: 42px;
@@ -621,7 +657,6 @@
         height: 20px;
       }
 
-      /* Filtros a ancho completo */
       .filter-bar input,
       .filter-bar select,
       .filter-bar .btn,
@@ -631,13 +666,11 @@
         min-width: 0 !important;
       }
 
-      /* Caja de totales a ancho completo */
       .totals-box {
         max-width: 100%;
         margin-left: 0;
       }
 
-      /* Botones de acción en tablas con espacio para no tocar por error */
       td .btn-sm {
         min-height: 36px;
         margin: 2px 2px 2px 0;
@@ -647,12 +680,10 @@
         min-width: 140px;
       }
 
-      /* Ajuste suave de altura de scroll en pantallas pequeñas */
       .table-wrap.db-scroll {
         max-height: 320px;
       }
 
-      /* Modal PDF legible en pantalla móvil */
       .modal-content {
         padding: 12px;
       }
@@ -667,13 +698,12 @@
       }
     }
 
-    /* Impresión siempre en modo claro y limpio */
     @media print {
       body, html {
         background: #ffffff !important;
         color: #1a2230 !important;
       }
-      .app-header, .search-drawer, .tabs, .container, .no-print, .toast {
+      .app-header, .search-drawer, .tabs, .container, .no-print, .toast, .panel-tools {
         display: none !important;
       }
       .modal-backdrop {
@@ -765,10 +795,10 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" id="cardResumenMensual">
         <div class="card-title">
           <span>📅 Resumen Mensual y Filtro por Mes</span>
-          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <div class="card-title-right">
             <select id="filtroMesDashboard" style="width:auto; min-width:190px; padding:6px 10px; font-size:0.84rem;">
               <option value="ALL">Todos los meses</option>
             </select>
@@ -812,10 +842,12 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" id="cardAlertas">
         <div class="card-title">
           <span>🔔 Alertas de Próxima Mantención</span>
-          <span class="badge" id="alertCount">0</span>
+          <div class="card-title-right">
+            <span class="badge" id="alertCount">0</span>
+          </div>
         </div>
         <div class="table-wrap db-scroll">
           <table>
@@ -838,7 +870,7 @@
     <!-- PANEL CLIENTES Y VEHICULOS -->
     <section id="panel-clientes" class="panel">
       <div class="grid-2">
-        <div class="card">
+        <div class="card" id="cardFormCliente">
           <div class="card-title"><span>👤 Nuevo / Editar Cliente</span></div>
           <form id="formCliente">
             <input type="hidden" id="cliId" />
@@ -871,7 +903,7 @@
           </form>
         </div>
 
-        <div class="card">
+        <div class="card" id="cardFormVehiculo">
           <div class="card-title"><span>🚗 Nuevo / Editar Vehículo</span></div>
           <form id="formVehiculo">
             <input type="hidden" id="vehId" />
@@ -924,7 +956,7 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" id="cardListaClientes">
         <div class="card-title"><span>📋 Lista de Clientes</span></div>
         <div class="table-wrap db-scroll">
           <table>
@@ -943,7 +975,7 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" id="cardListaVehiculos">
         <div class="card-title"><span>🚘 Lista de Vehículos</span></div>
         <div class="table-wrap db-scroll">
           <table>
@@ -965,10 +997,12 @@
 
     <!-- PANEL MANTENCIONES -->
     <section id="panel-mantenciones" class="panel">
-      <div class="card">
+      <div class="card" id="cardFormMant">
         <div class="card-title">
           <span>🛠 Registrar Mantención / Presupuesto</span>
-          <button class="btn btn-sm" id="btnNuevaMant">Limpiar Formulario</button>
+          <div class="card-title-right">
+            <button type="button" class="btn btn-sm" id="btnNuevaMant">Limpiar Formulario</button>
+          </div>
         </div>
         <form id="formMant">
           <input type="hidden" id="mantId" />
@@ -1073,7 +1107,7 @@
         </form>
       </div>
 
-      <div class="card">
+      <div class="card" id="cardHistorialMant">
         <div class="card-title"><span>📚 Historial de Mantenciones y Presupuestos</span></div>
         <div class="filter-bar">
           <select id="filtroMesHist">
@@ -1110,7 +1144,7 @@
 
     <!-- PANEL CONFIGURACION -->
     <section id="panel-config" class="panel">
-      <div class="card" style="max-width:680px;">
+      <div class="card" id="cardConfigTaller" style="max-width:680px;">
         <div class="card-title"><span>⚙ Datos del Taller (para PDF y WhatsApp)</span></div>
         <form id="formConfig">
           <div class="grid-2">
@@ -1137,10 +1171,12 @@
         </form>
       </div>
 
-      <div class="card">
+      <div class="card" id="cardCatalogoPrecios">
         <div class="card-title">
           <span>🏷 Catálogo de Precios Frecuentes (CLP)</span>
-          <button type="button" class="btn btn-sm" id="btnResetCatalogoPrecios">Restaurar base</button>
+          <div class="card-title-right">
+            <button type="button" class="btn btn-sm" id="btnResetCatalogoPrecios">Restaurar base</button>
+          </div>
         </div>
         <form id="formCatalogoPrecio" class="grid-4" style="align-items:end; margin-bottom:14px;">
           <input type="hidden" id="catPrecioId" />
@@ -1201,7 +1237,14 @@
 
   <script>
     const STORAGE_KEY = 'mi_taller_mecanico_v1';
+    const COLLAPSE_KEY = 'mi_taller_collapsed_v1';
     const SEED_URL = './respaldo_taller_importado.json';
+
+    const DEFAULT_COLLAPSED_IDS = [
+      'cardFormCliente',
+      'cardFormVehiculo',
+      'cardCatalogoPrecios'
+    ];
 
     const CATALOGO_CHILE = {
       'Chevrolet': ['Colorado', 'Sail', 'Groove', 'Tracker', 'Silverado', 'Onix', 'Captiva'],
@@ -1314,6 +1357,14 @@
       ]
     };
 
+    function todayLocalISO() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
     function normalizeData(parsed) {
       const base = structuredClone(DEFAULT_DATA);
       const source = parsed && typeof parsed === 'object' ? parsed : {};
@@ -1358,7 +1409,9 @@
         const incluirIva = Boolean(m.incluirIva);
         const neto = Math.max(0, subtotal - descuento);
         const iva = incluirIva ? Math.round(neto * 0.19) : 0;
-        const total = typeof m.total === 'number' && !Number.isNaN(m.total) ? m.total : (neto + iva);
+        const total = items.length > 0
+          ? (neto + iva)
+          : (typeof m.total === 'number' && !Number.isNaN(m.total) ? m.total : 0);
 
         return {
           ...m,
@@ -1410,6 +1463,101 @@
       }
     }
 
+    // Módulos contraíbles / expandibles con persistencia
+    function loadCollapsedState() {
+      try {
+        const raw = localStorage.getItem(COLLAPSE_KEY);
+        if (raw === null) {
+          const initial = {};
+          DEFAULT_COLLAPSED_IDS.forEach(id => { initial[id] = true; });
+          return initial;
+        }
+        return JSON.parse(raw) || {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveCollapsedState(state) {
+      try {
+        localStorage.setItem(COLLAPSE_KEY, JSON.stringify(state));
+      } catch {}
+    }
+
+    let collapsedState = loadCollapsedState();
+
+    function setCardCollapsed(card, collapsed) {
+      if (!card || !card.dataset.moduleId) return;
+      card.classList.toggle('collapsed', collapsed);
+      if (collapsed) collapsedState[card.dataset.moduleId] = true;
+      else delete collapsedState[card.dataset.moduleId];
+      saveCollapsedState(collapsedState);
+    }
+
+    function ensureCardExpanded(elementId) {
+      const el = document.getElementById(elementId);
+      const card = el?.closest('.card');
+      if (card && card.classList.contains('collapsed')) {
+        setCardCollapsed(card, false);
+      }
+    }
+
+    function initCollapsibleModules() {
+      document.querySelectorAll('.panel').forEach(panel => {
+        if (panel.querySelector(':scope > .panel-tools')) return;
+        const tools = document.createElement('div');
+        tools.className = 'panel-tools';
+        tools.innerHTML = `
+          <button type="button" class="btn btn-sm" data-action="expand-all">⊞ Expandir todo</button>
+          <button type="button" class="btn btn-sm" data-action="collapse-all">⊟ Contraer todo</button>
+        `;
+        panel.prepend(tools);
+
+        tools.querySelector('[data-action="expand-all"]').addEventListener('click', () => {
+          panel.querySelectorAll('.card[data-module-id]').forEach(card => setCardCollapsed(card, false));
+        });
+        tools.querySelector('[data-action="collapse-all"]').addEventListener('click', () => {
+          panel.querySelectorAll('.card[data-module-id]').forEach(card => setCardCollapsed(card, true));
+        });
+      });
+
+      document.querySelectorAll('.panel .card').forEach((card, idx) => {
+        const title = card.querySelector(':scope > .card-title');
+        if (!title || title.classList.contains('collapsible')) return;
+
+        const panelId = card.closest('.panel')?.id || 'panel';
+        const moduleId = card.id || `${panelId}_card_${idx}`;
+        card.dataset.moduleId = moduleId;
+        title.classList.add('collapsible');
+
+        let rightBox = title.querySelector(':scope > .card-title-right');
+        if (!rightBox) {
+          rightBox = document.createElement('div');
+          rightBox.className = 'card-title-right';
+          title.appendChild(rightBox);
+        }
+
+        const icon = document.createElement('span');
+        icon.className = 'card-toggle-icon';
+        icon.textContent = '▾';
+        icon.title = 'Contraer / Expandir módulo';
+        rightBox.appendChild(icon);
+
+        if (collapsedState[moduleId]) {
+          card.classList.add('collapsed');
+          collapsedState[moduleId] = true;
+        }
+
+        title.addEventListener('click', e => {
+          if (e.target.closest('button, select, input, a, label')) return;
+          const next = !card.classList.contains('collapsed');
+          setCardCollapsed(card, next);
+        });
+      });
+
+      saveCollapsedState(collapsedState);
+    }
+
     async function fetchSeedData() {
       const resp = await fetch(SEED_URL, { cache: 'no-store' });
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
@@ -1422,7 +1570,7 @@
       try {
         db = await fetchSeedData();
         saveData();
-        applyTheme(db.theme || 'dark');
+        applyTheme(db.theme || 'dark', false);
         renderAll();
         showToast('Datos base cargados desde respaldo_taller_importado.json');
       } catch (err) {
@@ -1439,7 +1587,7 @@
         db = await fetchSeedData();
         resetCatalogoForm();
         saveData();
-        applyTheme(db.theme || 'dark');
+        applyTheme(db.theme || 'dark', false);
         renderAll();
         showToast('Datos base restaurados desde respaldo_taller_importado.json');
       } catch (err) {
@@ -1499,7 +1647,7 @@
 
     // Ocultar header y botones en celular (vertical y horizontal) al deslizar; reaparecen al volver al tope
     const mqAutoHideHeader = window.matchMedia(
-      '(max-width: 640px), (max-width: 960px) and (orientation: landscape) and (hover: none) and (pointer: coarse)'
+      '(max-width: 640px), (max-width: 960px) and (orientation: landscape)'
     );
     let scrollTicking = false;
     function updateMobileHeaderVisibility() {
@@ -1541,16 +1689,16 @@
     });
 
     // Tema
-    function applyTheme(theme) {
+    function applyTheme(theme, persist = true) {
       const validTheme = theme === 'light' ? 'light' : 'dark';
       document.documentElement.setAttribute('data-theme', validTheme);
       document.getElementById('btnToggleTheme').textContent = validTheme === 'dark' ? '☀️ Modo Claro' : '🌙 Modo Oscuro';
       db.theme = validTheme;
-      saveData();
+      if (persist) saveData();
     }
 
     document.getElementById('btnToggleTheme').addEventListener('click', () => {
-      applyTheme(db.theme === 'dark' ? 'light' : 'dark');
+      applyTheme(db.theme === 'dark' ? 'light' : 'dark', true);
     });
 
     document.getElementById('btnRestoreSeed').addEventListener('click', restoreSeedFromFile);
@@ -1645,6 +1793,7 @@
     window.editCatalogoPrecio = id => {
       const item = (db.catalogoPrecios || []).find(x => x.id === id);
       if (!item) return;
+      ensureCardExpanded('formCatalogoPrecio');
       document.getElementById('catPrecioId').value = item.id;
       document.getElementById('catPrecioCategoria').value = item.categoria;
       document.getElementById('catPrecioDesc').value = item.descripcion;
@@ -1710,7 +1859,15 @@
         tr.remove();
         recalcTotals();
       });
-      tr.querySelectorAll('input').forEach(inp => inp.addEventListener('input', recalcTotals));
+      tr.querySelectorAll('input').forEach(inp => {
+        inp.addEventListener('input', recalcTotals);
+        inp.addEventListener('keydown', e => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            recalcTotals();
+          }
+        });
+      });
       document.getElementById('tbodyItems').appendChild(tr);
       recalcTotals();
     }
@@ -1747,6 +1904,9 @@
 
     document.getElementById('btnAddItem').addEventListener('click', () => addItemRow());
     document.getElementById('mantDescuento').addEventListener('input', recalcTotals);
+    document.getElementById('mantDescuento').addEventListener('keydown', e => {
+      if (e.key === 'Enter') e.preventDefault();
+    });
     document.getElementById('mantIncluirIva').addEventListener('change', recalcTotals);
     document.getElementById('mantKm').addEventListener('input', e => {
       const km = parseInt(e.target.value, 10);
@@ -1845,6 +2005,7 @@
     window.verMesEnHistorial = ym => {
       setMonthFilter(ym);
       switchTab('mantenciones');
+      ensureCardExpanded('tbodyMantenciones');
       document.getElementById('tbodyMantenciones').scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
 
@@ -2089,6 +2250,7 @@
       const c = db.clientes.find(x => x.id === id);
       if (!c) return;
       switchTab('clientes');
+      ensureCardExpanded('formCliente');
       document.getElementById('cliId').value = c.id;
       document.getElementById('cliNombre').value = c.nombre;
       document.getElementById('cliRut').value = c.rut || '';
@@ -2151,6 +2313,7 @@
       const v = db.vehiculos.find(x => x.id === id);
       if (!v) return;
       switchTab('clientes');
+      ensureCardExpanded('formVehiculo');
       document.getElementById('vehId').value = v.id;
       document.getElementById('vehClienteId').value = v.clienteId;
       document.getElementById('vehPatente').value = v.patente;
@@ -2192,7 +2355,7 @@
       document.getElementById('formMant').reset();
       document.getElementById('mantId').value = '';
       document.getElementById('mantEstado').value = 'Realizada';
-      document.getElementById('mantFecha').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('mantFecha').value = todayLocalISO();
       document.querySelectorAll('.chk-repuesto').forEach(ch => ch.checked = false);
       document.getElementById('tbodyItems').innerHTML = '';
       addItemRow({ categoria: 'Mano de Obra', descripcion: '', cantidad: 1, precio: 0 });
@@ -2214,6 +2377,7 @@
     window.iniciarMantParaVehiculo = vehId => {
       setSearchDrawer(false);
       switchTab('mantenciones');
+      ensureCardExpanded('formMant');
       resetMantForm(vehId, false);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
@@ -2265,6 +2429,7 @@
       if (!m) return;
       setSearchDrawer(false);
       switchTab('mantenciones');
+      ensureCardExpanded('formMant');
       document.getElementById('mantId').value = m.id;
       document.getElementById('mantVehiculoId').value = m.vehiculoId;
       document.getElementById('mantEstado').value = m.estado || 'Realizada';
@@ -2431,7 +2596,6 @@
 
       const cards = [];
 
-      // 1. Mantenciones / Presupuestos
       db.mantenciones.forEach(m => {
         const v = db.vehiculos.find(x => x.id === m.vehiculoId) || {};
         const c = db.clientes.find(x => x.id === v.clienteId) || {};
@@ -2462,7 +2626,6 @@
         }
       });
 
-      // 2. Vehículos
       db.vehiculos.forEach(v => {
         const c = db.clientes.find(x => x.id === v.clienteId) || {};
         const hay = [
@@ -2488,7 +2651,6 @@
         }
       });
 
-      // 3. Clientes
       db.clientes.forEach(c => {
         const hay = [c.nombre, c.rut, c.telefono, c.email, c.direccion].join(' ').toLowerCase();
         if (hay.includes(q)) {
@@ -2532,7 +2694,7 @@
       const url = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' }));
       const a = document.createElement('a');
       a.href = url;
-      a.download = `respaldo_taller_${new Date().toISOString().slice(0,10)}.json`;
+      a.download = `respaldo_taller_${todayLocalISO()}.json`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       showToast('Respaldo JSON descargado');
@@ -2549,7 +2711,7 @@
             db = normalizeData(parsed);
             resetCatalogoForm();
             saveData();
-            applyTheme(db.theme || 'dark');
+            applyTheme(db.theme || 'dark', false);
             renderAll();
             showToast('Datos restaurados y normalizados desde JSON');
           } else {
@@ -2566,7 +2728,8 @@
     // Inicialización
     initCatalogo();
     initChecklist();
-    applyTheme(db.theme || 'dark');
+    initCollapsibleModules();
+    applyTheme(db.theme || 'dark', false);
     renderAll();
     resetMantForm();
     updateMobileHeaderVisibility();
