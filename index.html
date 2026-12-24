@@ -106,6 +106,7 @@
       display: flex;
       align-items: center;
       gap: 12px;
+      min-width: 0;
     }
     .brand-icon {
       width: 48px;
@@ -139,9 +140,63 @@
 
     .header-actions {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       gap: 8px;
       align-items: center;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    /* Menú desplegable superior */
+    .menu-wrapper {
+      position: relative;
+    }
+    .header-menu-dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      min-width: 240px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      padding: 8px;
+      z-index: 60;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .header-menu-dropdown.open {
+      display: flex;
+    }
+    .menu-item {
+      width: 100%;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.86rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      transition: background 0.15s, border-color 0.15s;
+      margin: 0;
+    }
+    .menu-item:hover {
+      background: var(--bg-soft);
+      border-color: var(--border);
+    }
+    .menu-item.warn-text {
+      color: var(--warn);
+    }
+    .menu-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 4px 2px;
     }
 
     /* Buscador desplegable desde la lupa superior */
@@ -283,7 +338,28 @@
       padding: 14px 16px;
       box-shadow: var(--shadow);
     }
+    .kpi-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
     .kpi-label { font-size: 0.8rem; color: var(--text-muted); }
+    .kpi-eye-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--text-muted);
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      line-height: 1.3;
+      transition: all 0.15s;
+    }
+    .kpi-eye-btn:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
     .kpi-value { font-size: 1.55rem; font-weight: 700; margin-top: 4px; }
     .kpi-sub { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
 
@@ -624,7 +700,7 @@
         position: static;
         max-height: 420px;
         opacity: 1;
-        overflow: hidden;
+        overflow: visible;
       }
       .app-header.mobile-header-hidden {
         max-height: 0;
@@ -634,6 +710,7 @@
         gap: 0;
         border-bottom-width: 0;
         pointer-events: none;
+        overflow: hidden;
       }
       .search-drawer {
         position: static;
@@ -654,22 +731,17 @@
       .app-header {
         padding: 12px 14px;
         gap: 10px;
+        flex-wrap: nowrap;
       }
       .search-drawer {
         padding: 10px 12px;
       }
-      .brand h1 { font-size: 1rem; }
+      .brand h1 { font-size: 0.96rem; }
       .brand p { font-size: 0.72rem; }
-      .header-actions {
-        width: 100%;
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 6px;
-      }
       .header-actions .btn {
         justify-content: center;
-        padding: 8px 6px;
-        font-size: 0.76rem;
+        padding: 8px 11px;
+        font-size: 0.82rem;
         min-height: 40px;
       }
 
@@ -809,13 +881,20 @@
     </div>
     <div class="header-actions">
       <button type="button" class="btn btn-sm btn-primary" id="btnToggleSearch" aria-expanded="false" aria-controls="searchDrawer" title="Buscar en todo el taller">🔍</button>
-      <button type="button" class="btn btn-sm" id="btnToggleTheme">☀️ Modo Claro</button>
-      <button type="button" class="btn btn-sm btn-warn" id="btnRestoreSeed" title="Cargar datos base desde respaldo_taller_importado.json">↻ Datos Base</button>
-      <button type="button" class="btn btn-sm" id="btnExportJson">⬇ Exportar JSON</button>
-      <label class="btn btn-sm" style="margin:0;">
-        ⬆ Importar JSON
-        <input type="file" id="inputImportJson" accept=".json" hidden />
-      </label>
+      <div class="menu-wrapper" id="menuWrapper">
+        <button type="button" class="btn btn-sm" id="btnToggleMenu" aria-expanded="false" aria-controls="headerMenuDropdown" aria-haspopup="true" title="Abrir menú">☰ Menú</button>
+        <div class="header-menu-dropdown" id="headerMenuDropdown" role="menu">
+          <button type="button" class="menu-item" id="btnToggleTheme" role="menuitem">☀️ Modo Claro</button>
+          <button type="button" class="menu-item" id="btnMenuToggleTotals" role="menuitem">🙈 Ocultar Total Realizado</button>
+          <div class="menu-divider"></div>
+          <button type="button" class="menu-item warn-text" id="btnRestoreSeed" role="menuitem" title="Cargar datos base desde respaldo_taller_importado.json">↻ Datos Base</button>
+          <button type="button" class="menu-item" id="btnExportJson" role="menuitem">⬇ Exportar JSON</button>
+          <label class="menu-item" role="menuitem">
+            ⬆ Importar JSON
+            <input type="file" id="inputImportJson" accept=".json" hidden />
+          </label>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -855,7 +934,10 @@
           <div class="kpi-sub" id="kpiPresupuestos">0 presupuestos pendientes</div>
         </div>
         <div class="kpi">
-          <div class="kpi-label">Total Realizado (CLP)</div>
+          <div class="kpi-label-row">
+            <span class="kpi-label">Total Realizado (CLP)</span>
+            <button type="button" class="kpi-eye-btn" id="btnToggleTotalsKpi" title="Mostrar / Ocultar Total Realizado" aria-label="Mostrar u ocultar Total Realizado">🙈</button>
+          </div>
           <div class="kpi-value" id="kpiTotal">$0</div>
           <div class="kpi-sub" id="kpiTotalPresup">Presupuestos: $0</div>
         </div>
@@ -1375,6 +1457,7 @@
         direccion: 'La Serena, Coquimbo'
       },
       theme: 'dark',
+      hideTotals: false,
       catalogoPrecios: structuredClone(CATALOGO_PRECIOS_BASE),
       clientes: [
         {
@@ -1439,6 +1522,7 @@
         ...base,
         ...source,
         theme: source.theme === 'light' ? 'light' : 'dark',
+        hideTotals: Boolean(source.hideTotals),
         config: { ...base.config, ...(source.config || {}) },
         catalogoPrecios: Array.isArray(source.catalogoPrecios)
           ? source.catalogoPrecios.map((item, i) => ({
@@ -1637,6 +1721,7 @@
         db = await fetchSeedData();
         saveData();
         applyTheme(db.theme || 'dark', false);
+        updateTotalsVisibilityUI();
         renderAll();
         showToast('Datos base cargados desde respaldo_taller_importado.json');
       } catch (err) {
@@ -1654,6 +1739,7 @@
         resetCatalogoForm();
         saveData();
         applyTheme(db.theme || 'dark', false);
+        updateTotalsVisibilityUI();
         renderAll();
         showToast('Datos base restaurados desde respaldo_taller_importado.json');
       } catch (err) {
@@ -1672,6 +1758,10 @@
 
     function clp(n) {
       return '$' + Math.round(Number(n) || 0).toLocaleString('es-CL');
+    }
+
+    function clpMaybeHidden(n) {
+      return db.hideTotals ? '$ ••••••' : clp(n);
     }
 
     function formatFolio(n) {
@@ -1695,6 +1785,56 @@
       document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + tabName));
     }
 
+    // Menú desplegable superior
+    const menuWrapperEl = document.getElementById('menuWrapper');
+    const btnToggleMenuEl = document.getElementById('btnToggleMenu');
+    const headerMenuDropdownEl = document.getElementById('headerMenuDropdown');
+
+    function setHeaderMenu(open) {
+      headerMenuDropdownEl.classList.toggle('open', open);
+      btnToggleMenuEl.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
+    btnToggleMenuEl.addEventListener('click', e => {
+      e.stopPropagation();
+      const isOpen = headerMenuDropdownEl.classList.contains('open');
+      setHeaderMenu(!isOpen);
+    });
+
+    document.addEventListener('click', e => {
+      if (headerMenuDropdownEl.classList.contains('open') && !menuWrapperEl.contains(e.target)) {
+        setHeaderMenu(false);
+      }
+    });
+
+    // Mostrar / Ocultar Total Realizado (CLP)
+    function updateTotalsVisibilityUI() {
+      const hidden = Boolean(db.hideTotals);
+      const menuBtn = document.getElementById('btnMenuToggleTotals');
+      const eyeBtn = document.getElementById('btnToggleTotalsKpi');
+      if (menuBtn) {
+        menuBtn.textContent = hidden ? '👁 Mostrar Total Realizado' : '🙈 Ocultar Total Realizado';
+      }
+      if (eyeBtn) {
+        eyeBtn.textContent = hidden ? '👁' : '🙈';
+        eyeBtn.title = hidden ? 'Mostrar Total Realizado (CLP)' : 'Ocultar Total Realizado (CLP)';
+      }
+    }
+
+    function toggleTotalsVisibility() {
+      db.hideTotals = !db.hideTotals;
+      saveData();
+      updateTotalsVisibilityUI();
+      renderAll();
+      showToast(db.hideTotals ? 'Total Realizado oculto' : 'Total Realizado visible');
+    }
+
+    document.getElementById('btnMenuToggleTotals').addEventListener('click', () => {
+      toggleTotalsVisibility();
+      setHeaderMenu(false);
+    });
+    document.getElementById('btnToggleTotalsKpi').addEventListener('click', toggleTotalsVisibility);
+
     // Buscador desplegable superior
     const appHeaderEl = document.getElementById('appHeader');
     const searchDrawerEl = document.getElementById('searchDrawer');
@@ -1705,6 +1845,7 @@
       searchDrawerEl.classList.toggle('open', open);
       btnToggleSearchEl.setAttribute('aria-expanded', open ? 'true' : 'false');
       if (open) {
+        setHeaderMenu(false);
         appHeaderEl.classList.remove('mobile-header-hidden');
         if (focusInput) setTimeout(() => globalSearchEl.focus(), 30);
         renderGlobalSearch();
@@ -1723,6 +1864,7 @@
         appHeaderEl.classList.remove('mobile-header-hidden');
       } else {
         appHeaderEl.classList.add('mobile-header-hidden');
+        setHeaderMenu(false);
         if (searchDrawerEl.classList.contains('open')) {
           setSearchDrawer(false);
         }
@@ -1764,9 +1906,13 @@
 
     document.getElementById('btnToggleTheme').addEventListener('click', () => {
       applyTheme(db.theme === 'dark' ? 'light' : 'dark', true);
+      setHeaderMenu(false);
     });
 
-    document.getElementById('btnRestoreSeed').addEventListener('click', restoreSeedFromFile);
+    document.getElementById('btnRestoreSeed').addEventListener('click', () => {
+      setHeaderMenu(false);
+      restoreSeedFromFile();
+    });
 
     // Tabs
     document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -2039,9 +2185,9 @@
       const presupFil = filtrados.filter(m => m.estado === 'Presupuesto');
 
       document.getElementById('mesCountRealizadas').textContent = realFil.length;
-      document.getElementById('mesTotalRealizado').textContent = clp(realFil.reduce((s, m) => s + (Number(m.total) || 0), 0));
+      document.getElementById('mesTotalRealizado').textContent = clpMaybeHidden(realFil.reduce((s, m) => s + (Number(m.total) || 0), 0));
       document.getElementById('mesCountPresup').textContent = presupFil.length;
-      document.getElementById('mesTotalPresup').textContent = clp(presupFil.reduce((s, m) => s + (Number(m.total) || 0), 0));
+      document.getElementById('mesTotalPresup').textContent = clpMaybeHidden(presupFil.reduce((s, m) => s + (Number(m.total) || 0), 0));
 
       document.getElementById('tbodyResumenMensual').innerHTML = meses.map(r => {
         const active = r.ym === selectedMonth;
@@ -2049,9 +2195,9 @@
           <tr style="${active ? 'background:var(--bg-soft);' : ''}">
             <td><strong>${esc(formatMonthLabel(r.ym))}</strong></td>
             <td class="text-right">${r.countReal}</td>
-            <td class="text-right"><strong>${clp(r.totalReal)}</strong></td>
+            <td class="text-right"><strong>${clpMaybeHidden(r.totalReal)}</strong></td>
             <td class="text-right">${r.countPresup}</td>
-            <td class="text-right">${clp(r.totalPresup)}</td>
+            <td class="text-right">${clpMaybeHidden(r.totalPresup)}</td>
             <td style="white-space:nowrap;">
               <button type="button" class="btn btn-sm ${active ? 'btn-primary' : ''}" onclick="seleccionarMesDashboard('${esc(r.ym)}')">
                 ${active ? 'Activo' : 'Filtrar'}
@@ -2195,8 +2341,8 @@
       document.getElementById('kpiVehiculos').textContent = db.vehiculos.length;
       document.getElementById('kpiMantenciones').textContent = realizadas.length;
       document.getElementById('kpiPresupuestos').textContent = `${presupuestos.length} presupuesto(s) pendiente(s)`;
-      document.getElementById('kpiTotal').textContent = clp(totalRealizado);
-      document.getElementById('kpiTotalPresup').textContent = `Presupuestos: ${clp(totalPresup)}`;
+      document.getElementById('kpiTotal').textContent = clpMaybeHidden(totalRealizado);
+      document.getElementById('kpiTotalPresup').textContent = `Presupuestos: ${clpMaybeHidden(totalPresup)}`;
 
       renderDashboardMonthly();
 
@@ -2618,7 +2764,9 @@
     });
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
-        if (modalPrintEl.classList.contains('open')) {
+        if (headerMenuDropdownEl.classList.contains('open')) {
+          setHeaderMenu(false);
+        } else if (modalPrintEl.classList.contains('open')) {
           modalPrintEl.classList.remove('open');
         } else if (searchDrawerEl.classList.contains('open')) {
           setSearchDrawer(false);
@@ -2756,6 +2904,7 @@
 
     // Exportar / Importar JSON
     document.getElementById('btnExportJson').addEventListener('click', () => {
+      setHeaderMenu(false);
       const url = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' }));
       const a = document.createElement('a');
       a.href = url;
@@ -2766,6 +2915,7 @@
     });
 
     document.getElementById('inputImportJson').addEventListener('change', e => {
+      setHeaderMenu(false);
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
@@ -2777,6 +2927,7 @@
             resetCatalogoForm();
             saveData();
             applyTheme(db.theme || 'dark', false);
+            updateTotalsVisibilityUI();
             renderAll();
             showToast('Datos restaurados y normalizados desde JSON');
           } else {
@@ -2795,6 +2946,7 @@
     initChecklist();
     initCollapsibleModules();
     applyTheme(db.theme || 'dark', false);
+    updateTotalsVisibilityUI();
     renderAll();
     resetMantForm();
     updateMobileHeaderVisibility();
