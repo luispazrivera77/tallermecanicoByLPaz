@@ -370,6 +370,67 @@
     .kpi-value { font-size: 1.55rem; font-weight: 700; margin-top: 4px; }
     .kpi-sub { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
 
+    /* Barras de ranking para Estadísticas */
+    .stat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .stat-bar-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .stat-bar-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 0.86rem;
+    }
+    .stat-bar-name {
+      font-weight: 600;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .stat-bar-val {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .stat-bar-track {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-elev);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .stat-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 0.3s ease;
+    }
+    .stat-bar-fill.ok { background: var(--ok); }
+    .stat-bar-fill.warn { background: var(--warn); }
+
+    .highlight-box {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .highlight-box.ok { border-left-color: var(--ok); }
+    .highlight-box.warn { border-left-color: var(--warn); }
+    .highlight-lbl { font-size: 0.76rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .highlight-val { font-size: 1.15rem; font-weight: 700; margin-top: 3px; }
+    .highlight-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+
     .month-stats {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -388,6 +449,11 @@
     .grid-2 {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 12px;
     }
     .grid-4 {
@@ -921,6 +987,7 @@
       <button class="tab-btn active" data-tab="dashboard" title="Resumen y Alertas" aria-label="Resumen y Alertas">📊</button>
       <button class="tab-btn" data-tab="clientes" title="Clientes y Vehículos" aria-label="Clientes y Vehículos">👥</button>
       <button class="tab-btn" data-tab="mantenciones" title="Mantenciones / Presupuestos" aria-label="Mantenciones / Presupuestos">🛠</button>
+      <button class="tab-btn" data-tab="estadisticas" title="Estadísticas e Insights del Taller" aria-label="Estadísticas e Insights del Taller">📈</button>
       <button class="tab-btn" data-tab="config" title="Configuración del Taller" aria-label="Configuración del Taller">⚙</button>
     </nav>
 
@@ -1293,6 +1360,106 @@
             </thead>
             <tbody id="tbodyMantenciones"></tbody>
           </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL ESTADÍSTICAS -->
+    <section id="panel-estadisticas" class="panel">
+      <div class="card" id="cardStatsHighlights">
+        <div class="card-title"><span>🏆 Destacados del Taller</span></div>
+        <div class="grid-4" id="statsHighlightsGrid">
+          <div class="highlight-box ok">
+            <div class="highlight-lbl">Mantención más realizada</div>
+            <div class="highlight-val" id="statTopMantNombre">-</div>
+            <div class="highlight-sub" id="statTopMantSub">Sin datos</div>
+          </div>
+          <div class="highlight-box">
+            <div class="highlight-lbl">Repuesto / ítem más usado</div>
+            <div class="highlight-val" id="statTopRepNombre">-</div>
+            <div class="highlight-sub" id="statTopRepSub">Sin datos</div>
+          </div>
+          <div class="highlight-box warn">
+            <div class="highlight-lbl">Cliente más frecuente</div>
+            <div class="highlight-val" id="statTopCliNombre">-</div>
+            <div class="highlight-sub" id="statTopCliSub">Sin datos</div>
+          </div>
+          <div class="highlight-box">
+            <div class="highlight-lbl">Marca / modelo más atendido</div>
+            <div class="highlight-val" id="statTopMarcaNombre">-</div>
+            <div class="highlight-sub" id="statTopMarcaSub">Sin datos</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">Ticket Promedio (CLP)</div>
+          <div class="kpi-value" id="statTicketPromedio">$0</div>
+          <div class="kpi-sub">Por mantención realizada</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Mejor Mes (Facturación)</div>
+          <div class="kpi-value" id="statMejorMes" style="font-size:1.25rem;">-</div>
+          <div class="kpi-sub" id="statMejorMesSub">$0</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Kilometraje Promedio Flota</div>
+          <div class="kpi-value" id="statKmPromedio">0 km</div>
+          <div class="kpi-sub" id="statDescuentosSub">Descuentos: $0</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Relación Realizadas / Total</div>
+          <div class="kpi-value" id="statTasaCierre">0%</div>
+          <div class="kpi-sub" id="statTasaCierreSub">0 realizadas de 0 registros</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card" id="cardTopChecklist">
+          <div class="card-title"><span>🧰 Top Mantenciones y Checklist Realizadas</span></div>
+          <div class="stat-list" id="statListChecklist"></div>
+        </div>
+
+        <div class="card" id="cardTopRepuestos">
+          <div class="card-title"><span>🔩 Top Repuestos y Servicios Cobrados</span></div>
+          <div class="stat-list" id="statListRepuestos"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card" id="cardTopClientes">
+          <div class="card-title"><span>👥 Top Clientes por Frecuencia</span></div>
+          <div class="table-wrap db-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Cliente</th>
+                  <th class="text-right">Mantenciones</th>
+                  <th class="text-right">Vehículos</th>
+                  <th class="text-right">Total CLP</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyTopClientes"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" id="cardParqueAutomotor">
+          <div class="card-title"><span>🚗 Parque Automotor (Marcas y Combustible)</span></div>
+          <div class="stat-list" id="statListMarcas" style="margin-bottom:14px;"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Combustible</th>
+                  <th class="text-right">Vehículos</th>
+                  <th class="text-right">% Flota</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyCombustible"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </section>
@@ -2338,6 +2505,187 @@
       showToast(`Convertida a Realizada (${kmFinal.toLocaleString('es-CL')} km)`);
     };
 
+    // === RENDER DE ESTADÍSTICAS E INSIGHTS ===
+    function renderStatBars(containerId, items, colorClass = '', valueFormatter = v => `${v}x`) {
+      const el = document.getElementById(containerId);
+      if (!items.length) {
+        el.innerHTML = '<div style="color:var(--text-muted); font-size:0.85rem;">Sin datos suficientes aún.</div>';
+        return;
+      }
+      const maxVal = Math.max(...items.map(i => i.value), 1);
+      el.innerHTML = items.map(i => {
+        const pct = Math.max(4, Math.round((i.value / maxVal) * 100));
+        return `
+          <div class="stat-bar-item">
+            <div class="stat-bar-head">
+              <span class="stat-bar-name" title="${esc(i.label)}">${esc(i.label)}</span>
+              <span class="stat-bar-val">${esc(valueFormatter(i.value, i))}</span>
+            </div>
+            <div class="stat-bar-track">
+              <div class="stat-bar-fill ${colorClass}" style="width:${pct}%;"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderEstadisticas() {
+      const realizadas = db.mantenciones.filter(m => (m.estado || 'Realizada') === 'Realizada');
+      const totalRegistros = db.mantenciones.length;
+      const totalRealizado = realizadas.reduce((s, m) => s + (Number(m.total) || 0), 0);
+      const totalDescuentos = realizadas.reduce((s, m) => s + (Number(m.descuento) || 0), 0);
+
+      // Ticket promedio y tasa de conversión
+      const ticketProm = realizadas.length ? totalRealizado / realizadas.length : 0;
+      document.getElementById('statTicketPromedio').textContent = clpMaybeHidden(ticketProm);
+      const tasa = totalRegistros ? Math.round((realizadas.length / totalRegistros) * 100) : 0;
+      document.getElementById('statTasaCierre').textContent = `${tasa}%`;
+      document.getElementById('statTasaCierreSub').textContent = `${realizadas.length} realizadas de ${totalRegistros} registro(s)`;
+
+      // Kilometraje promedio de la flota
+      const vehConKm = db.vehiculos.filter(v => (Number(v.km) || 0) > 0);
+      const kmProm = vehConKm.length
+        ? Math.round(vehConKm.reduce((s, v) => s + (Number(v.km) || 0), 0) / vehConKm.length)
+        : 0;
+      document.getElementById('statKmPromedio').textContent = `${kmProm.toLocaleString('es-CL')} km`;
+      document.getElementById('statDescuentosSub').textContent = `Descuentos: ${clpMaybeHidden(totalDescuentos)}`;
+
+      // Mejor mes por facturación realizada
+      const mesMap = new Map();
+      realizadas.forEach(m => {
+        const ym = (m.fecha && /^\d{4}-\d{2}/.test(m.fecha)) ? m.fecha.slice(0, 7) : 'Sin fecha';
+        mesMap.set(ym, (mesMap.get(ym) || 0) + (Number(m.total) || 0));
+      });
+      const mejorMesEntry = Array.from(mesMap.entries()).sort((a, b) => b[1] - a[1])[0];
+      if (mejorMesEntry) {
+        document.getElementById('statMejorMes').textContent = formatMonthLabel(mejorMesEntry[0]);
+        document.getElementById('statMejorMesSub').textContent = clpMaybeHidden(mejorMesEntry[1]);
+      } else {
+        document.getElementById('statMejorMes').textContent = '-';
+        document.getElementById('statMejorMesSub').textContent = clpMaybeHidden(0);
+      }
+
+      // 1) Mantención / ítem de checklist más realizado
+      const checkMap = new Map();
+      realizadas.forEach(m => {
+        (m.checklist || []).forEach(item => {
+          const k = String(item).trim();
+          if (!k) return;
+          checkMap.set(k, (checkMap.get(k) || 0) + 1);
+        });
+      });
+      const topCheck = Array.from(checkMap.entries())
+        .map(([label, value]) => ({ label, value }))
+        .sort((a, b) => b.value - a.value);
+
+      if (topCheck.length) {
+        document.getElementById('statTopMantNombre').textContent = topCheck[0].label;
+        document.getElementById('statTopMantSub').textContent = `${topCheck[0].value} vez/veces realizada`;
+      } else {
+        document.getElementById('statTopMantNombre').textContent = '-';
+        document.getElementById('statTopMantSub').textContent = 'Sin datos';
+      }
+      renderStatBars('statListChecklist', topCheck.slice(0, 8), 'ok', v => `${v} mant.`);
+
+      // 2) Repuesto / material / ítem más usado (desde detalle items)
+      const repMap = new Map();
+      realizadas.forEach(m => {
+        (m.items || []).forEach(it => {
+          const desc = String(it.descripcion || '').trim();
+          if (!desc) return;
+          const key = desc.toLowerCase();
+          const cant = Number(it.cantidad) || 0;
+          const monto = cant * (Number(it.precio) || 0);
+          if (!repMap.has(key)) {
+            repMap.set(key, { label: desc, cant: 0, monto: 0, categoria: it.categoria || '' });
+          }
+          const row = repMap.get(key);
+          row.cant += cant;
+          row.monto += monto;
+        });
+      });
+      const topRep = Array.from(repMap.values())
+        .map(r => ({ label: r.label, value: r.cant, monto: r.monto }))
+        .sort((a, b) => b.value - a.value);
+
+      if (topRep.length) {
+        document.getElementById('statTopRepNombre').textContent = topRep[0].label;
+        document.getElementById('statTopRepSub').textContent = `${topRep[0].value} unid. (${clpMaybeHidden(topRep[0].monto)})`;
+      } else {
+        document.getElementById('statTopRepNombre').textContent = '-';
+        document.getElementById('statTopRepSub').textContent = 'Sin datos';
+      }
+      renderStatBars('statListRepuestos', topRep.slice(0, 8), '', (v, i) => `${v} unid. • ${clpMaybeHidden(i.monto)}`);
+
+      // 3) Cliente más frecuente
+      const cliMap = new Map();
+      db.clientes.forEach(c => {
+        const nVeh = db.vehiculos.filter(v => v.clienteId === c.id).length;
+        cliMap.set(c.id, { id: c.id, nombre: c.nombre, count: 0, total: 0, vehiculos: nVeh });
+      });
+      realizadas.forEach(m => {
+        const v = db.vehiculos.find(x => x.id === m.vehiculoId);
+        if (!v || !cliMap.has(v.clienteId)) return;
+        const row = cliMap.get(v.clienteId);
+        row.count += 1;
+        row.total += Number(m.total) || 0;
+      });
+      const topCli = Array.from(cliMap.values())
+        .sort((a, b) => b.count - a.count || b.total - a.total);
+
+      if (topCli.length && topCli[0].count > 0) {
+        document.getElementById('statTopCliNombre').textContent = topCli[0].nombre;
+        document.getElementById('statTopCliSub').textContent = `${topCli[0].count} mant. • ${clpMaybeHidden(topCli[0].total)}`;
+      } else {
+        document.getElementById('statTopCliNombre').textContent = '-';
+        document.getElementById('statTopCliSub').textContent = 'Sin mantenciones aún';
+      }
+      document.getElementById('tbodyTopClientes').innerHTML = topCli.slice(0, 10).map(c => `
+        <tr>
+          <td><strong>${esc(c.nombre)}</strong></td>
+          <td class="text-right">${c.count}</td>
+          <td class="text-right">${c.vehiculos}</td>
+          <td class="text-right"><strong>${clpMaybeHidden(c.total)}</strong></td>
+        </tr>
+      `).join('') || '<tr><td colspan="4">Sin clientes registrados.</td></tr>';
+
+      // 4) Marca / modelo más atendido + distribución de combustible
+      const marcaMap = new Map();
+      const combMap = new Map();
+      db.vehiculos.forEach(v => {
+        const comb = v.combustible || 'Sin especificar';
+        combMap.set(comb, (combMap.get(comb) || 0) + 1);
+      });
+      realizadas.forEach(m => {
+        const v = db.vehiculos.find(x => x.id === m.vehiculoId);
+        if (!v) return;
+        const mm = `${v.marca || ''} ${v.modelo || ''}`.trim() || 'Desconocido';
+        marcaMap.set(mm, (marcaMap.get(mm) || 0) + 1);
+      });
+      const topMarcas = Array.from(marcaMap.entries())
+        .map(([label, value]) => ({ label, value }))
+        .sort((a, b) => b.value - a.value);
+
+      if (topMarcas.length) {
+        document.getElementById('statTopMarcaNombre').textContent = topMarcas[0].label;
+        document.getElementById('statTopMarcaSub').textContent = `${topMarcas[0].value} mant. realizada(s)`;
+      } else {
+        document.getElementById('statTopMarcaNombre').textContent = '-';
+        document.getElementById('statTopMarcaSub').textContent = 'Sin datos';
+      }
+      renderStatBars('statListMarcas', topMarcas.slice(0, 6), 'warn', v => `${v} mant.`);
+
+      const totalVeh = db.vehiculos.length || 1;
+      const combRows = Array.from(combMap.entries()).sort((a, b) => b[1] - a[1]);
+      document.getElementById('tbodyCombustible').innerHTML = combRows.map(([comb, cnt]) => `
+        <tr>
+          <td>${esc(comb)}</td>
+          <td class="text-right">${cnt}</td>
+          <td class="text-right">${Math.round((cnt / totalVeh) * 100)}%</td>
+        </tr>
+      `).join('') || '<tr><td colspan="3">Sin vehículos registrados.</td></tr>';
+    }
+
     // Render general
     function renderAll() {
       document.getElementById('headerWorkshopName').textContent = (db.config.nombre || 'MI TALLER MECÁNICO').toUpperCase();
@@ -2361,6 +2709,7 @@
       document.getElementById('kpiTotalPresup').textContent = `Presupuestos: ${clpMaybeHidden(totalPresup)}`;
 
       renderDashboardMonthly();
+      renderEstadisticas();
 
       const selCli = document.getElementById('vehClienteId');
       const prevCli = selCli.value;
