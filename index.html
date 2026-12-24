@@ -102,6 +102,11 @@
       background-repeat: repeat;
     }
 
+    /* Barra de luz roja estilo Knight Rider (solo móvil) */
+    .kitt-scanner {
+      display: none;
+    }
+
     .brand {
       display: flex;
       align-items: center;
@@ -806,6 +811,49 @@
         gap: 10px;
         flex-wrap: nowrap;
       }
+
+      .kitt-scanner {
+        display: block;
+        position: relative;
+        width: 100%;
+        height: 5px;
+        background: #0b0d12;
+        overflow: hidden;
+        pointer-events: none;
+        z-index: 38;
+        box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+      }
+      .kitt-scanner::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 34%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent 0%,
+          rgba(239, 68, 68, 0.45) 28%,
+          #ff2a2a 50%,
+          rgba(239, 68, 68, 0.45) 72%,
+          transparent 100%
+        );
+        box-shadow: 0 0 10px rgba(255, 42, 42, 0.9), 0 0 18px rgba(239, 68, 68, 0.55);
+        animation: kittSweep 1.75s ease-in-out infinite alternate;
+      }
+      .app-header.mobile-header-hidden + .kitt-scanner {
+        display: none;
+      }
+
+      @keyframes kittSweep {
+        0% {
+          transform: translateX(-22%);
+        }
+        100% {
+          transform: translateX(288%);
+        }
+      }
+
       .search-drawer {
         padding: 10px 12px;
       }
@@ -902,12 +950,18 @@
       }
     }
 
+    @media (prefers-reduced-motion: reduce) {
+      .kitt-scanner::after {
+        animation: none;
+      }
+    }
+
     @media print {
       body, html {
         background: #ffffff !important;
         color: #1a2230 !important;
       }
-      .logo-watermark, .app-header, .search-drawer, .tabs, .container, .no-print, .toast, .panel-tools {
+      .logo-watermark, .app-header, .kitt-scanner, .search-drawer, .tabs, .container, .no-print, .toast, .panel-tools {
         display: none !important;
       }
       .modal-backdrop {
@@ -970,6 +1024,9 @@
       </div>
     </div>
   </header>
+
+  <!-- Barra de luz roja estilo Knight Rider (solo versión celular) -->
+  <div class="kitt-scanner" aria-hidden="true"></div>
 
   <div class="search-drawer" id="searchDrawer" role="region" aria-label="Buscador global">
     <div class="search-drawer-inner">
@@ -2535,14 +2592,12 @@
       const totalRealizado = realizadas.reduce((s, m) => s + (Number(m.total) || 0), 0);
       const totalDescuentos = realizadas.reduce((s, m) => s + (Number(m.descuento) || 0), 0);
 
-      // Ticket promedio y tasa de conversión
       const ticketProm = realizadas.length ? totalRealizado / realizadas.length : 0;
       document.getElementById('statTicketPromedio').textContent = clpMaybeHidden(ticketProm);
       const tasa = totalRegistros ? Math.round((realizadas.length / totalRegistros) * 100) : 0;
       document.getElementById('statTasaCierre').textContent = `${tasa}%`;
       document.getElementById('statTasaCierreSub').textContent = `${realizadas.length} realizadas de ${totalRegistros} registro(s)`;
 
-      // Kilometraje promedio de la flota
       const vehConKm = db.vehiculos.filter(v => (Number(v.km) || 0) > 0);
       const kmProm = vehConKm.length
         ? Math.round(vehConKm.reduce((s, v) => s + (Number(v.km) || 0), 0) / vehConKm.length)
@@ -2550,7 +2605,6 @@
       document.getElementById('statKmPromedio').textContent = `${kmProm.toLocaleString('es-CL')} km`;
       document.getElementById('statDescuentosSub').textContent = `Descuentos: ${clpMaybeHidden(totalDescuentos)}`;
 
-      // Mejor mes por facturación realizada
       const mesMap = new Map();
       realizadas.forEach(m => {
         const ym = (m.fecha && /^\d{4}-\d{2}/.test(m.fecha)) ? m.fecha.slice(0, 7) : 'Sin fecha';
@@ -2565,7 +2619,6 @@
         document.getElementById('statMejorMesSub').textContent = clpMaybeHidden(0);
       }
 
-      // 1) Mantención / ítem de checklist más realizado
       const checkMap = new Map();
       realizadas.forEach(m => {
         (m.checklist || []).forEach(item => {
@@ -2587,7 +2640,6 @@
       }
       renderStatBars('statListChecklist', topCheck.slice(0, 8), 'ok', v => `${v} mant.`);
 
-      // 2) Repuesto / material / ítem más usado (desde detalle items)
       const repMap = new Map();
       realizadas.forEach(m => {
         (m.items || []).forEach(it => {
@@ -2617,7 +2669,6 @@
       }
       renderStatBars('statListRepuestos', topRep.slice(0, 8), '', (v, i) => `${v} unid. • ${clpMaybeHidden(i.monto)}`);
 
-      // 3) Cliente más frecuente
       const cliMap = new Map();
       db.clientes.forEach(c => {
         const nVeh = db.vehiculos.filter(v => v.clienteId === c.id).length;
@@ -2649,7 +2700,6 @@
         </tr>
       `).join('') || '<tr><td colspan="4">Sin clientes registrados.</td></tr>';
 
-      // 4) Marca / modelo más atendido + distribución de combustible
       const marcaMap = new Map();
       const combMap = new Map();
       db.vehiculos.forEach(v => {
