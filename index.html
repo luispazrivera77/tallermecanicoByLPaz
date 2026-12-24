@@ -102,9 +102,50 @@
       background-repeat: repeat;
     }
 
-    /* Barra de luz roja estilo Knight Rider (solo móvil) */
+    /* Barra de luz roja estilo Knight Rider — versión PC (bajo el título) */
+    .kitt-scanner-pc {
+      position: relative;
+      width: min(320px, 100%);
+      height: 4px;
+      margin-top: 6px;
+      border-radius: 999px;
+      background: #0b0d12;
+      overflow: hidden;
+      pointer-events: none;
+      border: 1px solid rgba(239, 68, 68, 0.25);
+    }
+    .kitt-scanner-pc::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 36%;
+      width: 28%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(239, 68, 68, 0.45) 25%,
+        #ff2a2a 50%,
+        rgba(239, 68, 68, 0.45) 75%,
+        transparent 100%
+      );
+      box-shadow: 0 0 8px rgba(255, 42, 42, 0.85);
+      animation: kittSweepAxis 1.85s ease-in-out infinite alternate;
+    }
+
+    /* Barra de luz roja estilo Knight Rider — versión móvil (oculta en PC) */
     .kitt-scanner {
       display: none;
+    }
+
+    @keyframes kittSweepAxis {
+      0% {
+        transform: translateX(-115%);
+      }
+      100% {
+        transform: translateX(115%);
+      }
     }
 
     .brand {
@@ -812,11 +853,17 @@
         flex-wrap: nowrap;
       }
 
+      .kitt-scanner-pc {
+        display: none;
+      }
+
       .kitt-scanner {
         display: block;
         position: relative;
-        width: 100%;
+        width: calc(100% - 24px);
+        margin: 0 auto;
         height: 5px;
+        border-radius: 999px;
         background: #0b0d12;
         overflow: hidden;
         pointer-events: none;
@@ -827,31 +874,23 @@
         content: "";
         position: absolute;
         top: 0;
-        left: 0;
-        width: 34%;
+        left: 36%;
+        width: 28%;
         height: 100%;
+        border-radius: 999px;
         background: linear-gradient(
           90deg,
           transparent 0%,
-          rgba(239, 68, 68, 0.45) 28%,
+          rgba(239, 68, 68, 0.45) 25%,
           #ff2a2a 50%,
-          rgba(239, 68, 68, 0.45) 72%,
+          rgba(239, 68, 68, 0.45) 75%,
           transparent 100%
         );
         box-shadow: 0 0 10px rgba(255, 42, 42, 0.9), 0 0 18px rgba(239, 68, 68, 0.55);
-        animation: kittSweep 1.75s ease-in-out infinite alternate;
+        animation: kittSweepAxis 1.75s ease-in-out infinite alternate;
       }
       .app-header.mobile-header-hidden + .kitt-scanner {
         display: none;
-      }
-
-      @keyframes kittSweep {
-        0% {
-          transform: translateX(-22%);
-        }
-        100% {
-          transform: translateX(288%);
-        }
       }
 
       .search-drawer {
@@ -951,7 +990,8 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .kitt-scanner::after {
+      .kitt-scanner::after,
+      .kitt-scanner-pc::after {
         animation: none;
       }
     }
@@ -961,7 +1001,7 @@
         background: #ffffff !important;
         color: #1a2230 !important;
       }
-      .logo-watermark, .app-header, .kitt-scanner, .search-drawer, .tabs, .container, .no-print, .toast, .panel-tools {
+      .logo-watermark, .app-header, .kitt-scanner, .kitt-scanner-pc, .search-drawer, .tabs, .container, .no-print, .toast, .panel-tools {
         display: none !important;
       }
       .modal-backdrop {
@@ -1003,6 +1043,7 @@
       </div>
       <div>
         <h1 id="headerWorkshopName">MI TALLER MECÁNICO</h1>
+        <div class="kitt-scanner-pc" aria-hidden="true"></div>
         <p id="headerWorkshopSub">Control de Mantenciones, Repuestos y Presupuestos</p>
       </div>
     </div>
@@ -1025,7 +1066,7 @@
     </div>
   </header>
 
-  <!-- Barra de luz roja estilo Knight Rider (solo versión celular) -->
+  <!-- Barra de luz roja estilo Knight Rider (solo versión celular, centrada respecto al eje) -->
   <div class="kitt-scanner" aria-hidden="true"></div>
 
   <div class="search-drawer" id="searchDrawer" role="region" aria-label="Buscador global">
