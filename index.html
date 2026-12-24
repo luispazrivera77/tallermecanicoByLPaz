@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mi Taller Mecánico — Control de Mantenciones</title>
-  <link id="appFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23151a22'/%3E%3Cg transform='translate(7,7) scale(0.78)'%3E%3Cpolygon points='10,54 26,6 42,6 26,54' fill='%230ea5e9' stroke='%23ffffff' stroke-width='2'/%3E%3Cpolygon points='28,54 42,14 56,14 42,54' fill='%231e3a8a' stroke='%23ffffff' stroke-width='2'/%3E%3Cpolygon points='44,54 55,22 64,22 53,54' fill='%23ef4444' stroke='%23ffffff' stroke-width='2'/%3E%3C/g%3E%3C/svg%3E" />
+  <link id="appFavicon" rel="icon" type="image/jpeg" href="./Gemini_Generated_Image_76fea15f96232c85.jpeg" />
   <style>
     :root {
       --bg: #0f1318;
@@ -21,9 +21,8 @@
       --danger: #ef4444;
       --radius: 12px;
       --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-      --wm-opacity: 0.11;
-      --wm-stroke: #cbd5e1;
-      --wm-car-fill: #64748b;
+      --wm-opacity: 0.14;
+      --wm-blend: screen;
     }
 
     html[data-theme="light"] {
@@ -40,9 +39,8 @@
       --warn: #b77409;
       --danger: #c63636;
       --shadow: 0 6px 18px rgba(34, 48, 66, 0.08);
-      --wm-opacity: 0.12;
-      --wm-stroke: #1e3a8a;
-      --wm-car-fill: #475569;
+      --wm-opacity: 0.08;
+      --wm-blend: normal;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -57,7 +55,7 @@
       min-height: 100vh;
     }
 
-    /* Fondo tenue con el logo MECÁNICA EXPRESS */
+    /* Fondo tenue con la imagen real del logo */
     .logo-watermark {
       position: fixed;
       inset: 0;
@@ -66,13 +64,15 @@
       display: grid;
       place-items: center;
       overflow: hidden;
-      opacity: var(--wm-opacity);
     }
-    .logo-watermark svg {
-      width: min(84vw, 780px);
+    .logo-watermark img {
+      width: min(72vw, 620px);
       height: auto;
-      transform: rotate(-5deg);
-      filter: saturate(1.05);
+      opacity: var(--wm-opacity);
+      mix-blend-mode: var(--wm-blend);
+      border-radius: 24px;
+      user-select: none;
+      -webkit-user-drag: none;
     }
 
     /* Header con textura sutil de plancha diamantada en modo oscuro */
@@ -108,10 +108,10 @@
       gap: 12px;
     }
     .brand-icon {
-      width: 44px;
-      height: 44px;
+      width: 48px;
+      height: 48px;
       border-radius: 10px;
-      background: #12171f;
+      background: #12161c;
       border: 1px solid var(--border);
       display: grid;
       place-items: center;
@@ -119,9 +119,10 @@
       box-shadow: var(--shadow);
       flex-shrink: 0;
     }
-    .brand-icon svg {
-      width: 38px;
-      height: 38px;
+    .brand-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
       display: block;
     }
     .brand h1 {
@@ -147,7 +148,7 @@
     .search-drawer {
       display: none;
       position: sticky;
-      top: 73px;
+      top: 77px;
       z-index: 35;
       background: var(--bg-card);
       border-bottom: 1px solid var(--border);
@@ -574,18 +575,18 @@
       gap: 12px;
     }
     .print-logo-box {
-      width: 56px;
-      height: 56px;
+      width: 68px;
+      height: 68px;
       border-radius: 10px;
-      background: #12171f;
+      background: #12161c;
       border: 1px solid #cbd5e1;
-      display: grid;
-      place-items: center;
+      overflow: hidden;
       flex-shrink: 0;
     }
-    .print-logo-box svg {
-      width: 48px;
-      height: 48px;
+    .print-logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
       display: block;
     }
     .print-grid {
@@ -646,8 +647,8 @@
         overflow-x: hidden;
       }
 
-      .logo-watermark svg {
-        width: 96vw;
+      .logo-watermark img {
+        width: 92vw;
       }
 
       .app-header {
@@ -791,31 +792,15 @@
 </head>
 <body>
 
-  <!-- Imagen de fondo tenue con el logo MECÁNICA EXPRESS -->
+  <!-- Imagen de fondo tenue con el logo real -->
   <div class="logo-watermark" aria-hidden="true">
-    <svg viewBox="0 0 600 420" role="presentation">
-      <polygon points="95,310 215,55 325,55 205,310" fill="#0ea5e9" stroke="var(--wm-stroke)" stroke-width="6" />
-      <polygon points="222,310 328,105 432,105 326,310" fill="#1e3a8a" stroke="var(--wm-stroke)" stroke-width="6" />
-      <polygon points="342,310 432,150 526,150 436,310" fill="#ef4444" stroke="var(--wm-stroke)" stroke-width="6" />
-      <path d="M88,215 L155,205 L210,165 L350,160 L445,180 L535,198 L530,224 L455,228 L428,255 L215,255 L178,228 L88,228 Z" fill="var(--wm-car-fill)" />
-      <path d="M238,176 L325,176 L355,206 L220,206 Z" fill="var(--bg)" />
-      <path d="M168,236 L208,224 L220,240 L212,262 L182,264 L168,250 Z" fill="var(--wm-stroke)" />
-      <rect x="216" y="241" width="214" height="14" rx="5" fill="var(--wm-stroke)" />
-      <circle cx="445" cy="248" r="24" fill="var(--wm-stroke)" />
-      <circle cx="445" cy="248" r="11" fill="var(--bg)" />
-      <text x="300" y="378" text-anchor="middle" font-family="system-ui, sans-serif" font-style="italic" font-weight="800" font-size="44" letter-spacing="5" fill="var(--wm-stroke)">MECÁNICA EXPRESS</text>
-    </svg>
+    <img src="./Gemini_Generated_Image_76fea15f96232c85.jpeg" alt="" />
   </div>
 
   <header class="app-header" id="appHeader">
     <div class="brand">
-      <div class="brand-icon" aria-hidden="true">
-        <svg viewBox="0 0 80 80">
-          <polygon points="8,66 26,12 44,12 26,66" fill="#0ea5e9" stroke="#ffffff" stroke-width="2.5" />
-          <polygon points="29,66 44,22 61,22 46,66" fill="#1e3a8a" stroke="#ffffff" stroke-width="2.5" />
-          <polygon points="49,66 61,32 75,32 63,66" fill="#ef4444" stroke="#ffffff" stroke-width="2.5" />
-          <path d="M10,47 L35,44 L54,46 L72,49 L68,55 L20,55 Z" fill="#ffffff" opacity="0.92" />
-        </svg>
+      <div class="brand-icon">
+        <img src="./Gemini_Generated_Image_76fea15f96232c85.jpeg" alt="Logo Mecánica Express" />
       </div>
       <div>
         <h1 id="headerWorkshopName">MI TALLER MECÁNICO</h1>
@@ -1320,21 +1305,13 @@
     const STORAGE_KEY = 'mi_taller_mecanico_v1';
     const COLLAPSE_KEY = 'mi_taller_collapsed_v1';
     const SEED_URL = './respaldo_taller_importado.json';
+    const LOGO_URL = './Gemini_Generated_Image_76fea15f96232c85.jpeg';
 
     const DEFAULT_COLLAPSED_IDS = [
       'cardFormCliente',
       'cardFormVehiculo',
       'cardCatalogoPrecios'
     ];
-
-    const LOGO_SVG_MARK = `
-      <svg viewBox="0 0 80 80" aria-hidden="true">
-        <polygon points="8,66 26,12 44,12 26,66" fill="#0ea5e9" stroke="#ffffff" stroke-width="2.5" />
-        <polygon points="29,66 44,22 61,22 46,66" fill="#1e3a8a" stroke="#ffffff" stroke-width="2.5" />
-        <polygon points="49,66 61,32 75,32 63,66" fill="#ef4444" stroke="#ffffff" stroke-width="2.5" />
-        <path d="M10,47 L35,44 L54,46 L72,49 L68,55 L20,55 Z" fill="#ffffff" opacity="0.92" />
-      </svg>
-    `;
 
     const CATALOGO_CHILE = {
       'Chevrolet': ['Colorado', 'Sail', 'Groove', 'Tracker', 'Silverado', 'Onix', 'Captiva'],
@@ -2540,7 +2517,7 @@
       showToast('Registro eliminado');
     };
 
-    // Ficha Imprimible PDF (incluye logo MECÁNICA EXPRESS)
+    // Ficha Imprimible PDF (con imagen real del logo)
     window.verFicha = id => {
       const m = db.mantenciones.find(x => x.id === id);
       if (!m) return;
@@ -2554,7 +2531,9 @@
       document.getElementById('printArea').innerHTML = `
         <div class="print-header">
           <div class="print-brand">
-            <div class="print-logo-box">${LOGO_SVG_MARK}</div>
+            <div class="print-logo-box">
+              <img src="${LOGO_URL}" alt="Logo" />
+            </div>
             <div>
               <h2>${esc(db.config.nombre || 'Mi Taller Mecánico')}</h2>
               <div style="font-size:0.82rem; color:#475569;">
